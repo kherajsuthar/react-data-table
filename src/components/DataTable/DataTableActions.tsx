@@ -1,6 +1,7 @@
 import React, {
   useState,
   useRef,
+  useId,
   useEffect,
   useLayoutEffect,
   useImperativeHandle,
@@ -17,6 +18,8 @@ export interface DataTableActionsProps<TData = any> {
   row: TData;
   rowIndex: number;
   rowRef?: RefObject<HTMLElement | null>;
+  /** Optional text/node label to render a pill button (e.g. "Actions") instead of 3-dot icon */
+  triggerLabel?: ReactNode;
 }
 
 export interface DataTableActionsHandle {
@@ -30,7 +33,7 @@ export interface DataTableActionsHandle {
 export const DataTableActions = forwardRef(function DataTableActions<
   TData extends Record<string, any>
 >(
-  { actions, row, rowIndex, rowRef }: DataTableActionsProps<TData>,
+  { actions, row, rowIndex, rowRef, triggerLabel }: DataTableActionsProps<TData>,
   ref: React.ForwardedRef<DataTableActionsHandle>
 ): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
@@ -52,9 +55,7 @@ export const DataTableActions = forwardRef(function DataTableActions<
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Unique identifier for mutual exclusivity across rows
-  const instanceId = useRef(
-    `rdt-act-${Math.random().toString(36).substring(2, 9)}`
-  ).current;
+  const instanceId = useId();
 
   const actionList: RowAction<TData>[] =
     typeof actions === 'function' ? actions(row, rowIndex) : actions;
@@ -381,7 +382,7 @@ export const DataTableActions = forwardRef(function DataTableActions<
       <button
         ref={triggerRef}
         type="button"
-        className={`rdt-actions-trigger ${isOpen ? 'rdt-actions-trigger-active' : ''}`}
+        className={`${triggerLabel ? 'rdt-actions-pill' : 'rdt-actions-trigger'} ${isOpen ? 'rdt-actions-trigger-active' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
           toggle();
@@ -394,11 +395,13 @@ export const DataTableActions = forwardRef(function DataTableActions<
         aria-label="Row actions"
         aria-expanded={isOpen}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="12" cy="5" r="2.2" />
-          <circle cx="12" cy="12" r="2.2" />
-          <circle cx="12" cy="19" r="2.2" />
-        </svg>
+        {triggerLabel ?? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.2" />
+            <circle cx="12" cy="12" r="2.2" />
+            <circle cx="12" cy="19" r="2.2" />
+          </svg>
+        )}
       </button>
 
       {typeof document !== 'undefined' && menuDropdown && createPortal(menuDropdown, document.body)}

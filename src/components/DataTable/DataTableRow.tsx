@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import type { ColumnDef, ColumnPinPosition, RowAction } from '../../types/column.types';
+import type { ActionsPlacement } from '../../types/table.types';
 import { DataTableCell } from './DataTableCell';
 import { DataTableActions, type DataTableActionsHandle } from './DataTableActions';
 import { getColumnId } from '../../utils/getCellValue';
@@ -9,12 +10,15 @@ export interface DataTableRowProps<TData = any> {
   rowIndex: number;
   columns: ColumnDef<TData>[];
   enableRowSelection?: boolean;
+  hoverSelect?: boolean;
   isSelected?: boolean;
   onToggleSelect?: () => void;
   serialNumber?: boolean;
   serialIndex?: number;
   actions?: RowAction<TData>[] | ((row: TData, index: number) => RowAction<TData>[]);
   pinActions?: boolean;
+  actionsPlacement?: ActionsPlacement;
+  actionsButtonLabel?: React.ReactNode;
   onRowClick?: (row: TData, index: number) => void;
   onRowContextMenu?: (row: TData, index: number, event: React.MouseEvent) => void;
   enableContextMenu?: boolean;
@@ -30,12 +34,15 @@ export const DataTableRow = <TData extends Record<string, any>>({
   rowIndex,
   columns,
   enableRowSelection = false,
+  hoverSelect = false,
   isSelected = false,
   onToggleSelect,
   serialNumber = false,
   serialIndex,
   actions,
   pinActions = false,
+  actionsPlacement = 'end',
+  actionsButtonLabel = 'Actions',
   onRowClick,
   onRowContextMenu,
   enableContextMenu = true,
@@ -84,6 +91,10 @@ export const DataTableRow = <TData extends Record<string, any>>({
     }
   };
 
+  const useHoverSelect = hoverSelect && enableRowSelection && serialNumber;
+  const showDedicatedSelection = enableRowSelection && !useHoverSelect;
+  const displayIndex = serialIndex !== undefined ? serialIndex : rowIndex + 1;
+
   return (
     <tr
       ref={rowRef}
@@ -91,8 +102,39 @@ export const DataTableRow = <TData extends Record<string, any>>({
       onClick={handleRowClick}
       onContextMenu={handleRowContextMenu}
     >
+      {/* 0. Floating Start Actions Pill OR Start Actions Cell */}
+      {actions && actionsPlacement === 'floating-start' && (
+        <td className="rdt-td-floating-actions rdt-no-print">
+          <div className="rdt-floating-action-wrap">
+            <DataTableActions
+              ref={actionsRef}
+              actions={actions}
+              row={row}
+              rowIndex={rowIndex}
+              rowRef={rowRef}
+              triggerLabel={actionsButtonLabel}
+            />
+            <span className="rdt-floating-connector" aria-hidden="true" />
+          </div>
+        </td>
+      )}
+      {actions && actionsPlacement === 'start' && (
+        <td
+          className="rdt-td rdt-td-actions rdt-no-print"
+          style={{ width: 64, minWidth: 64, textAlign: 'center', padding: '6px 8px' }}
+        >
+          <DataTableActions
+            ref={actionsRef}
+            actions={actions}
+            row={row}
+            rowIndex={rowIndex}
+            rowRef={rowRef}
+          />
+        </td>
+      )}
+
       {/* 1. Row Selection Checkbox */}
-      {enableRowSelection && (
+      {showDedicatedSelection && (
         <td
           className={`rdt-td rdt-td-selection rdt-pinned-left rdt-no-print ${
             isLastPinnedLeft?.('__rdt_selection') ? 'rdt-pinned-last-left' : ''
@@ -112,14 +154,14 @@ export const DataTableRow = <TData extends Record<string, any>>({
         </td>
       )}
 
-      {/* 2. Serial Number Column */}
+      {/* 2. Serial Number Column (hosts hover-select checkbox when hoverSelect is enabled) */}
       {serialNumber && (
         <td
           className={`rdt-td rdt-td-serial rdt-pinned-left ${
-            isLastPinnedLeft?.('__rdt_serial') ? 'rdt-pinned-last-left' : ''
-          }`}
+            useHoverSelect ? `rdt-hover-select-cell ${isSelected ? 'rdt-hover-select-active' : ''}` : ''
+          } ${isLastPinnedLeft?.('__rdt_serial') ? 'rdt-pinned-last-left' : ''}`}
           style={{
-            left: enableRowSelection ? 44 : 0,
+            left: showDedicatedSelection ? 44 : 0,
             width: 56,
             minWidth: 56,
             textAlign: 'center',
@@ -127,7 +169,23 @@ export const DataTableRow = <TData extends Record<string, any>>({
             fontWeight: 500,
           }}
         >
-          {serialIndex !== undefined ? serialIndex : rowIndex + 1}
+          {useHoverSelect ? (
+            <div className="rdt-hover-select-inner">
+              <span className="rdt-serial-num">{displayIndex}</span>
+              <input
+                type="checkbox"
+                className="rdt-checkbox rdt-hover-checkbox"
+                checked={isSelected}
+                onChange={(e) => {
+                  e.stopPropagation();
+                  onToggleSelect?.();
+                }}
+                aria-label={`Select row ${rowIndex + 1}`}
+              />
+            </div>
+          ) : (
+            displayIndex
+          )}
         </td>
       )}
 
@@ -153,8 +211,8 @@ export const DataTableRow = <TData extends Record<string, any>>({
         );
       })}
 
-      {/* 4. Actions Column */}
-      {actions && (
+      {/* 4. Actions Column (end) */}
+      {actions && actionsPlacement === 'end' && (
         <td
           className={`rdt-td rdt-td-actions rdt-no-print ${
             pinActions ? `rdt-pinned-right ${isFirstPinnedRight?.('__rdt_actions') ? 'rdt-pinned-first-right' : ''}` : ''

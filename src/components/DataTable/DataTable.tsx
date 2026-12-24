@@ -28,6 +28,9 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
     actions,
     pinActions = false,
     actionColumnTitle = 'Actions',
+    actionsPlacement,
+    actionsButtonLabel = 'Actions',
+    hoverSelect = false,
     searchPlaceholder = 'Search records...',
     // Feedback
     loading = false,
@@ -41,6 +44,16 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
     onRowContextMenu,
     enableContextMenu,
     rowClassName,
+    bulkActions,
+    showSelectionBar = true,
+    // Pagination
+    paginationMode,
+    showPagination = true,
+    showPageSizeSelector = true,
+    showPaginationInfo = true,
+    onLoadMore,
+    hasMore = false,
+    isLoadingMore = false,
     // View Modes & Grid Layout
     viewMode: controlledViewMode,
     defaultViewMode = 'table',
@@ -55,7 +68,40 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
   } = props;
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const table = useDataTable(props, containerRef);
+  const [printDate, setPrintDate] = useState('');
+
+  const effectivePaginationMode = paginationMode ?? (props.paginate === false ? 'none' : 'pages');
+
+  useEffect(() => {
+    if (effectivePaginationMode !== 'infinite' || !hasMore || isLoadingMore || loading || !onLoadMore) {
+      return;
+    }
+    const el = sentinelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          onLoadMore();
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [effectivePaginationMode, hasMore, isLoadingMore, loading, onLoadMore]);
+
+  useEffect(() => {
+    setPrintDate(
+      new Date().toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      })
+    );
+  }, []);
 
   // Sync document.title during native window printing (Ctrl+P / window.print())
   useEffect(() => {
@@ -107,10 +153,14 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
     onViewModeChange?.(mode);
   };
 
+  const effectiveActionsPlacement =
+    actionsPlacement ?? (variant === 'floating-actions' ? 'floating-start' : 'end');
+
   // Calculate total columns count for colSpan
+  const useHoverSelect = hoverSelect && Boolean(props.enableRowSelection) && serialNumber;
   const totalColumnsCount =
     table.dataColumns.length +
-    (props.enableRowSelection ? 1 : 0) +
+    (props.enableRowSelection && !useHoverSelect ? 1 : 0) +
     (serialNumber ? 1 : 0) +
     (actions ? 1 : 0);
 
@@ -126,6 +176,7 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
     `rdt-view-${currentViewMode}`,
     stickyHeader ? 'rdt-sticky-header' : '',
     responsive ? 'rdt-responsive' : '',
+    actions && effectiveActionsPlacement === 'floating-start' ? 'rdt-has-floating-actions' : '',
     className,
   ]
     .filter(Boolean)
@@ -140,20 +191,14 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
       {/* Print Only Header (Visible exclusively during print) */}
       <div className="rdt-print-header rdt-print-only" aria-hidden="true">
         <h1 className="rdt-print-title">{title}</h1>
-        <div className="rdt-print-date">
-          {new Date().toLocaleDateString(undefined, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          })}
-        </div>
+        <div className="rdt-print-date">{printDate}</div>
       </div>
 
       {/* 1. Header Slot */}
       {headerSlot && <div className="rdt-header-slot">{headerSlot}</div>}
 
-      {/* 2. Toolbar */}
-      {(table.searchable || props.enableExport !== false || props.enableColumnVisibility !== false || props.enablePrint !== false || toolbarSlot) && (
+      {/* 2. Toolbar (also hosts inline selection bulk actions without shifting the table) */}
+      {(table.searchable || props.enableExport !== false || props.enableColumnVisibility !== false || props.enablePrint !== false || toolbarSlot || (table.enableRowSelection && showSelectionBar && table.selectedKeys.length > 0)) && (
         <DataTableToolbar
           searchable={table.searchable}
           searchQuery={table.searchQuery}
@@ -175,6 +220,12 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
           viewMode={currentViewMode}
           onViewModeChange={handleViewModeChange}
           enableViewModeToggle={enableViewModeToggle}
+          selectedCount={table.enableRowSelection ? table.selectedKeys.length : 0}
+          selectedRows={table.selectedRows}
+          selectedKeys={table.selectedKeys}
+          onClearSelection={table.clearSelection}
+          bulkActions={bulkActions}
+          showSelectionBar={showSelectionBar}
           toolbarSlot={toolbarSlot}
         />
       )}
@@ -219,6 +270,7 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
               getSortDirection={table.getSortDirection}
               toggleSort={table.toggleSort}
               enableRowSelection={table.enableRowSelection}
+              hoverSelect={hoverSelect}
               isAllSelected={table.isAllSelected}
               isPartiallySelected={table.isPartiallySelected}
               onToggleSelectAll={table.toggleSelectAll}
@@ -227,6 +279,7 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
               hasActions={!!actions}
               pinActions={pinActions}
               actionColumnTitle={actionColumnTitle}
+              actionsPlacement={effectiveActionsPlacement}
               enableColumnReorder={table.enableColumnReorder}
               dragOverColumnId={table.dragOverColumnId}
               onDragStart={table.handleDragStart}
@@ -248,6 +301,7 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
               columns={table.dataColumns}
               totalColumnsCount={totalColumnsCount}
               enableRowSelection={table.enableRowSelection}
+              hoverSelect={hoverSelect}
               isRowSelected={table.isRowSelected}
               onToggleSelectRow={table.toggleRowSelection}
               serialNumber={serialNumber}
@@ -255,6 +309,8 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
               pageSize={table.pagination.pageSize}
               actions={actions}
               pinActions={pinActions}
+              actionsPlacement={effectiveActionsPlacement}
+              actionsButtonLabel={actionsButtonLabel}
               onRowClick={onRowClick}
               onRowContextMenu={onRowContextMenu}
               enableContextMenu={enableContextMenu}
@@ -274,8 +330,8 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
         </div>
       )}
 
-      {/* 4. Pagination */}
-      {table.paginate && (
+      {/* 4. Pagination (only in 'pages' mode when showPagination is true) */}
+      {effectivePaginationMode === 'pages' && table.paginate && showPagination && (
         <DataTablePagination
           pageIndex={table.pagination.pageIndex}
           pageSize={table.pagination.pageSize}
@@ -288,7 +344,25 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
           onPageSizeChange={table.pagination.setPageSize}
           onPreviousPage={table.pagination.previousPage}
           onNextPage={table.pagination.nextPage}
+          showPageSizeSelector={showPageSizeSelector}
+          showPaginationInfo={showPaginationInfo}
         />
+      )}
+
+      {/* Infinite Scroll Sentinel */}
+      {effectivePaginationMode === 'infinite' && (
+        <div
+          ref={sentinelRef}
+          className="rdt-infinite-sentinel rdt-no-print"
+          style={{
+            padding: isLoadingMore ? '12px 16px' : '1px 0',
+            textAlign: 'center',
+            fontSize: 'var(--rdt-font-size-xs)',
+            color: 'var(--rdt-text-muted)',
+          }}
+        >
+          {isLoadingMore ? 'Loading more rows...' : null}
+        </div>
       )}
 
       {/* 5. Footer Slot */}

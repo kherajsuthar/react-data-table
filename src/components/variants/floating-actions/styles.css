@@ -1,0 +1,91 @@
+/* Floating Actions Table Variant (Actions pill floats outside left edge of each row) */
+.rdt-variant-floating-actions {
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.rdt-variant-floating-actions .rdt-toolbar {
+  background: var(--rdt-bg);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-lg);
+  margin-bottom: 12px;
+  padding: 14px 18px;
+}
+
+.rdt-variant-floating-actions .rdt-table-wrapper {
+  background: transparent;
+}
+
+.rdt-variant-floating-actions .rdt-table {
+  background: transparent;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.rdt-variant-floating-actions .rdt-th:not(.rdt-th-floating-spacer) {
+  background-color: var(--rdt-bg-muted);
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 13px 18px;
+  border-top: 1px solid var(--rdt-border);
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-floating-actions .rdt-thead .rdt-th:nth-child(2),
+.rdt-variant-floating-actions .rdt-thead .rdt-th:first-child:not(.rdt-th-floating-spacer) {
+  border-left: 1px solid var(--rdt-border);
+  border-top-left-radius: var(--rdt-radius-lg);
+}
+
+.rdt-variant-floating-actions .rdt-thead .rdt-th:last-child {
+  border-right: 1px solid var(--rdt-border);
+  border-top-right-radius: var(--rdt-radius-lg);
+}
+
+.rdt-variant-floating-actions .rdt-td:not(.rdt-td-floating-actions) {
+  background-color: var(--rdt-bg);
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr .rdt-td:nth-child(2),
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr .rdt-td:first-child:not(.rdt-td-floating-actions) {
+  border-left: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr .rdt-td:last-child {
+  border-right: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr:last-child .rdt-td:not(.rdt-td-floating-actions) {
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr:last-child .rdt-td:nth-child(2),
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr:last-child .rdt-td:first-child:not(.rdt-td-floating-actions) {
+  border-bottom-left-radius: var(--rdt-radius-lg);
+}
+
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr:last-child .rdt-td:last-child {
+  border-bottom-right-radius: var(--rdt-radius-lg);
+}
+
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr:hover .rdt-td:not(.rdt-td-floating-actions) {
+  background-color: var(--rdt-bg-hover);
+}
+
+.rdt-variant-floating-actions .rdt-tbody .rdt-tr-selected .rdt-td:not(.rdt-td-floating-actions) {
+  background-color: var(--rdt-bg-selected);
+}
+
+.rdt-variant-floating-actions .rdt-pagination {
+  background: var(--rdt-bg);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-lg);
+  margin-top: 12px;
+  padding: 12px 18px;
+}

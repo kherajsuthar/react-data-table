@@ -1,0 +1,41 @@
+/* Outlined Table Variant (Crisp architectural lines & uppercase headers) */
+.rdt-variant-outlined {
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-lg);
+  background: var(--rdt-bg);
+  overflow: hidden;
+}
+
+.rdt-variant-outlined .rdt-toolbar {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-outlined .rdt-th {
+  background-color: var(--rdt-bg);
+  color: var(--rdt-text-muted);
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 12px 18px;
+  border-bottom: 2px solid var(--rdt-border);
+}
+
+.rdt-variant-outlined .rdt-td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-outlined .rdt-tr:last-child .rdt-td {
+  border-bottom: none;
+}
+
+.rdt-variant-outlined .rdt-tr:hover {
+  background-color: var(--rdt-bg-hover);
+}
+
+.rdt-variant-outlined .rdt-pagination {
+  padding: 12px 18px;
+  border-top: 1px solid var(--rdt-border);
+}

@@ -1,5 +1,5 @@
 {
-  "name": "react-data-table",
+  "name": "dynamic-tables",
   "version": "1.0.0",
   "type": "module",
   "description": "A production-ready, feature-rich React data table library with 5 UI variants, column pinning, sorting, search, pagination, and PDF/Excel export.",
@@ -18,7 +18,10 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
     },
-    "./styles.css": "./dist/style.css",
+    "./styles.css": {
+      "style": "./dist/style.css",
+      "default": "./dist/style.css"
+    },
     "./style.css": "./dist/style.css",
     "./dist/styles.css": "./dist/style.css",
     "./dist/style.css": "./dist/style.css"

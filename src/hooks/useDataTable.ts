@@ -54,9 +54,11 @@ export interface UseDataTableReturn<TData = any> {
   pageSizeOptions: number[];
   enableRowSelection: boolean;
   selectedKeys: (string | number)[];
+  selectedRows: TData[];
   isRowSelected: (row: TData, index: number) => boolean;
   toggleRowSelection: (row: TData, index: number) => void;
   toggleSelectAll: () => void;
+  clearSelection: () => void;
   isAllSelected: boolean;
   isPartiallySelected: boolean;
   exportToCSV: (customFilename?: string) => void;
@@ -82,7 +84,8 @@ export function useDataTable<TData = any>(
     initialSort = [],
     onSortChange,
     multiSort = false,
-    paginate = true,
+    paginate: paginateProp = true,
+    paginationMode = paginateProp ? 'pages' : 'none',
     pageSize = 10,
     pageSizeOptions = [5, 10, 20, 50, 100],
     initialPageIndex = 0,
@@ -159,6 +162,8 @@ export function useDataTable<TData = any>(
     enabled: enableSorting,
   });
 
+  const paginate = paginationMode === 'pages' && paginateProp !== false;
+
   // 4. Pagination
   const pagination = useTablePagination<TData>({
     data: sortedData,
@@ -229,6 +234,18 @@ export function useDataTable<TData = any>(
     }
   }, [pagination.paginatedData, isRowSelectable, isRowSelected, selectedKeys, getRowId, controlledSelectedRowKeys, onSelectionChange, data]);
 
+  const clearSelection = useCallback(() => {
+    if (controlledSelectedRowKeys === undefined) {
+      setInternalSelectedKeys([]);
+    }
+    onSelectionChange?.([], []);
+  }, [controlledSelectedRowKeys, onSelectionChange]);
+
+  const selectedRows = useMemo(
+    () => data.filter((item: TData, idx: number) => selectedKeys.includes(getRowId(item, idx))),
+    [data, selectedKeys, getRowId]
+  );
+
   const isAllSelected = useMemo(() => {
     const selectableRows = pagination.paginatedData.filter((row: TData, idx: number) => isRowSelectable(row, idx));
     if (!selectableRows.length) return false;
@@ -261,9 +278,9 @@ export function useDataTable<TData = any>(
   } = useColumnPinning<TData>({
     columns: activeDataColumns,
     initialPinning: initialPinnedColumns,
-    enableRowSelection,
+    enableRowSelection: enableRowSelection && !(props.hoverSelect && props.serialNumber !== false),
     serialNumber: props.serialNumber,
-    hasActions: !!props.actions,
+    hasActions: !!props.actions && props.actionsPlacement !== 'floating-start' && props.variant !== 'floating-actions',
     pinActions: Boolean(props.pinActions),
   });
 
@@ -365,9 +382,11 @@ export function useDataTable<TData = any>(
     // Selection
     enableRowSelection,
     selectedKeys,
+    selectedRows,
     isRowSelected,
     toggleRowSelection,
     toggleSelectAll,
+    clearSelection,
     isAllSelected,
     isPartiallySelected,
     // Export & Print

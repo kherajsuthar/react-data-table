@@ -12,6 +12,8 @@ export interface DataTablePaginationProps {
   onPageSizeChange: (pageSize: number) => void;
   onPreviousPage: () => void;
   onNextPage: () => void;
+  showPageSizeSelector?: boolean;
+  showPaginationInfo?: boolean;
 }
 
 export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
@@ -26,6 +28,8 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
   onPageSizeChange,
   onPreviousPage,
   onNextPage,
+  showPageSizeSelector = true,
+  showPaginationInfo = true,
 }) => {
   const startRow = totalRows === 0 ? 0 : pageIndex * pageSize + 1;
   const endRow = Math.min((pageIndex + 1) * pageSize, totalRows);
@@ -59,24 +63,32 @@ export const DataTablePagination: React.FC<DataTablePaginationProps> = ({
   return (
     <div className="rdt-pagination">
       {/* Left: Rows info & Page size selector */}
-      <div className="rdt-pagination-info">
-        <span>Rows per page:</span>
-        <select
-          className="rdt-select"
-          value={pageSize}
-          onChange={(e) => onPageSizeChange(Number(e.target.value))}
-          aria-label="Select rows per page"
-        >
-          {pageSizeOptions.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
-        <span>
-          Showing <strong>{startRow}</strong> - <strong>{endRow}</strong> of <strong>{totalRows}</strong>
-        </span>
-      </div>
+      {(showPageSizeSelector || showPaginationInfo) && (
+        <div className="rdt-pagination-info">
+          {showPageSizeSelector && (
+            <>
+              <span>Rows per page:</span>
+              <select
+                className="rdt-select"
+                value={pageSize}
+                onChange={(e) => onPageSizeChange(Number(e.target.value))}
+                aria-label="Select rows per page"
+              >
+                {pageSizeOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          {showPaginationInfo && (
+            <span>
+              Showing <strong>{startRow}</strong> - <strong>{endRow}</strong> of <strong>{totalRows}</strong>
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Right: Page navigation buttons */}
       <div className="rdt-pagination-controls">

@@ -19,7 +19,18 @@ export interface ColumnPinningState {
 
 export type RowSelectionState = Record<string | number, boolean>;
 
+export interface BulkAction<TData = any> {
+  key: string;
+  label: string;
+  icon?: ReactNode;
+  variant?: 'default' | 'primary' | 'danger';
+  disabled?: boolean | ((selectedRows: TData[]) => boolean);
+  onClick: (selectedRows: TData[], selectedKeys: (string | number)[]) => void;
+}
+
 export type ViewMode = 'table' | 'grid' | 'list' | 'card' | 'row' | 'column';
+export type PaginationMode = 'pages' | 'infinite' | 'none';
+export type ActionsPlacement = 'end' | 'start' | 'floating-start';
 
 export interface GridColumnsResponsive {
   xs?: number;
@@ -89,6 +100,20 @@ export interface DataTableProps<TData = any> {
 
   // Pagination
   paginate?: boolean;
+  /** Pagination mode: 'pages' (default), 'infinite' (infinite scroll, hides page bar), or 'none' (no footer bar) */
+  paginationMode?: PaginationMode;
+  /** Show or hide the bottom pagination bar @default true when paginationMode is 'pages' */
+  showPagination?: boolean;
+  /** Show "Rows per page" selector in pagination bar @default true */
+  showPageSizeSelector?: boolean;
+  /** Show "Showing X - Y of Z" text in pagination bar @default true */
+  showPaginationInfo?: boolean;
+  /** Callback fired when user scrolls to bottom in 'infinite' paginationMode */
+  onLoadMore?: () => void | Promise<void>;
+  /** Whether more rows are available to load in 'infinite' paginationMode */
+  hasMore?: boolean;
+  /** Loading state for infinite scroll sentinel */
+  isLoadingMore?: boolean;
   pageSize?: number;
   pageSizeOptions?: number[];
   initialPageIndex?: number;
@@ -102,6 +127,12 @@ export interface DataTableProps<TData = any> {
   serialNumberTitle?: ReactNode;
   actions?: RowAction<TData>[] | ((row: TData, index: number) => RowAction<TData>[]);
   actionColumnTitle?: ReactNode;
+  /** Where to render row actions: 'end' (default), 'start', or 'floating-start' (pill button outside row start) */
+  actionsPlacement?: ActionsPlacement;
+  /** Label for the floating action pill button (default: 'Actions') */
+  actionsButtonLabel?: ReactNode;
+  /** Show row selection checkbox over the serial number (#) cell on hover instead of a dedicated column */
+  hoverSelect?: boolean;
   /** Whether the action column should be pinned to the right @default false (scrolls horizontally with table) */
   pinActions?: boolean;
   onRowAction?: (actionKey: string, row: TData, index: number) => void;
@@ -118,6 +149,10 @@ export interface DataTableProps<TData = any> {
   onSelectionChange?: (selectedKeys: (string | number)[], selectedRows: TData[]) => void;
   getRowId?: (row: TData, index: number) => string | number;
   isRowSelectable?: (row: TData, index: number) => boolean;
+  /** Bulk action buttons shown in the selection bar when rows are selected */
+  bulkActions?: BulkAction<TData>[];
+  /** Show selection summary bar when one or more rows are selected @default true */
+  showSelectionBar?: boolean;
 
   // Export & Print
   enableExport?: boolean;

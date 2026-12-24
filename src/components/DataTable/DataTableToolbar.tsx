@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { ColumnDef } from '../../types/column.types';
+import type { BulkAction } from '../../types/table.types';
 import { getColumnHeaderLabel } from '../../utils/exportData';
 import { getColumnId } from '../../utils/getCellValue';
 
@@ -28,6 +29,13 @@ export interface DataTableToolbarProps<TData = any> {
   viewMode?: 'table' | 'grid';
   onViewModeChange?: (mode: 'table' | 'grid') => void;
   enableViewModeToggle?: boolean;
+  // Selection (rendered inline in toolbar so table never shifts)
+  selectedCount?: number;
+  selectedRows?: TData[];
+  selectedKeys?: (string | number)[];
+  onClearSelection?: () => void;
+  bulkActions?: BulkAction<TData>[];
+  showSelectionBar?: boolean;
   // Custom slot
   toolbarSlot?: React.ReactNode;
 }
@@ -53,6 +61,12 @@ export const DataTableToolbar = <TData extends Record<string, any>>({
   viewMode = 'table',
   onViewModeChange,
   enableViewModeToggle = true,
+  selectedCount = 0,
+  selectedRows = [],
+  selectedKeys = [],
+  onClearSelection,
+  bulkActions,
+  showSelectionBar = true,
   toolbarSlot,
 }: DataTableToolbarProps<TData>): React.ReactNode => {
   const [showColumnsMenu, setShowColumnsMenu] = useState(false);
@@ -75,51 +89,96 @@ export const DataTableToolbar = <TData extends Record<string, any>>({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const showSelectionMode = showSelectionBar && selectedCount > 0;
+
   return (
-    <div className="rdt-toolbar">
-      {/* Left section: Search input & custom slot */}
+    <div className={`rdt-toolbar ${showSelectionMode ? 'rdt-toolbar-has-selection' : ''}`}>
+      {/* Left section: Selection summary OR Search input & custom slot */}
       <div className="rdt-toolbar-left">
-        {searchable && (
-          <div className="rdt-search-wrapper">
-            <span className="rdt-search-icon">
-              {isSearching ? (
-                <span className="rdt-spinner" style={{ width: 14, height: 14, borderWidth: 2, margin: 0 }} />
-              ) : (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.3-4.3" />
-                </svg>
-              )}
+        {showSelectionMode ? (
+          <div className="rdt-selection-info" role="region" aria-label="Selected rows actions">
+            <span className="rdt-selection-count">
+              {selectedCount} {selectedCount === 1 ? 'row' : 'rows'} selected
             </span>
-            <input
-              type="text"
-              className="rdt-search-input"
-              placeholder={searchPlaceholder}
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              aria-label="Search records"
-            />
-            {searchQuery && (
+            {onClearSelection && (
               <button
                 type="button"
-                className="rdt-search-clear"
-                onClick={() => onSearchChange('')}
-                aria-label="Clear search"
+                className="rdt-selection-clear"
+                onClick={onClearSelection}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 6 6 18" />
-                  <path d="m6 6 12 12" />
-                </svg>
+                Clear
               </button>
             )}
           </div>
-        )}
+        ) : (
+          <>
+            {searchable && (
+              <div className="rdt-search-wrapper">
+                <span className="rdt-search-icon">
+                  {isSearching ? (
+                    <span className="rdt-spinner" style={{ width: 14, height: 14, borderWidth: 2, margin: 0 }} />
+                  ) : (
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                  )}
+                </span>
+                <input
+                  type="text"
+                  className="rdt-search-input"
+                  placeholder={searchPlaceholder}
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  aria-label="Search records"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="rdt-search-clear"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Clear search"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            )}
 
-        {toolbarSlot}
+            {toolbarSlot}
+          </>
+        )}
       </div>
 
-      {/* Right section: Column Visibility, Export, Print */}
+      {/* Right section: Bulk Actions OR Column Visibility, Export, Print */}
       <div className="rdt-toolbar-right">
+        {showSelectionMode ? (
+          <div className="rdt-selection-actions">
+            {bulkActions?.map((action) => {
+              const isDisabled =
+                typeof action.disabled === 'function'
+                  ? action.disabled(selectedRows)
+                  : action.disabled;
+              const variantClass = action.variant ? `rdt-bulk-btn-${action.variant}` : '';
+              return (
+                <button
+                  key={action.key}
+                  type="button"
+                  className={`rdt-btn rdt-bulk-btn ${variantClass}`}
+                  disabled={isDisabled}
+                  onClick={() => action.onClick(selectedRows, selectedKeys)}
+                >
+                  {action.icon}
+                  <span>{action.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <>
         {/* Columns visibility toggle */}
         {enableColumnVisibility && (
           <div className="rdt-menu-wrapper" ref={columnsMenuRef}>
@@ -372,6 +431,8 @@ export const DataTableToolbar = <TData extends Record<string, any>>({
               <span className="rdt-view-btn-label">Cards</span>
             </button>
           </div>
+        )}
+          </>
         )}
       </div>
     </div>

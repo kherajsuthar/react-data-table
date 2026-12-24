@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ColumnDef, ColumnPinPosition, RowAction } from '../../types/column.types';
+import type { ActionsPlacement } from '../../types/table.types';
 import { DataTableRow } from './DataTableRow';
 
 export interface DataTableBodyProps<TData = any> {
@@ -8,6 +9,7 @@ export interface DataTableBodyProps<TData = any> {
   totalColumnsCount: number;
   // Selection
   enableRowSelection?: boolean;
+  hoverSelect?: boolean;
   isRowSelected?: (row: TData, index: number) => boolean;
   onToggleSelectRow?: (row: TData, index: number) => void;
   // Serial numbers
@@ -17,6 +19,8 @@ export interface DataTableBodyProps<TData = any> {
   // Actions
   actions?: RowAction<TData>[] | ((row: TData, index: number) => RowAction<TData>[]);
   pinActions?: boolean;
+  actionsPlacement?: ActionsPlacement;
+  actionsButtonLabel?: React.ReactNode;
   // Row interaction
   onRowClick?: (row: TData, index: number) => void;
   onRowContextMenu?: (row: TData, index: number, event: React.MouseEvent) => void;
@@ -40,6 +44,7 @@ export const DataTableBody = <TData extends Record<string, any>>({
   columns,
   totalColumnsCount,
   enableRowSelection = false,
+  hoverSelect = false,
   isRowSelected,
   onToggleSelectRow,
   serialNumber = false,
@@ -47,6 +52,8 @@ export const DataTableBody = <TData extends Record<string, any>>({
   pageSize = 10,
   actions,
   pinActions = false,
+  actionsPlacement = 'end',
+  actionsButtonLabel = 'Actions',
   onRowClick,
   onRowContextMenu,
   enableContextMenu,
@@ -137,12 +144,15 @@ export const DataTableBody = <TData extends Record<string, any>>({
             rowIndex={index}
             columns={columns}
             enableRowSelection={enableRowSelection}
+            hoverSelect={hoverSelect}
             isSelected={isSelected}
             onToggleSelect={() => onToggleSelectRow?.(row, index)}
             serialNumber={serialNumber}
             serialIndex={serialIndex}
             actions={actions}
             pinActions={pinActions}
+            actionsPlacement={actionsPlacement}
+            actionsButtonLabel={actionsButtonLabel}
             onRowClick={onRowClick}
             onRowContextMenu={onRowContextMenu}
             enableContextMenu={enableContextMenu}

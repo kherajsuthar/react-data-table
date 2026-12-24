@@ -1,0 +1,44 @@
+/* Soft Table Variant (Calm borderless-feel rows with subtle surface contrast) */
+.rdt-variant-soft {
+  border: 1px solid var(--rdt-border-subtle);
+  border-radius: var(--rdt-radius-xl);
+  background: var(--rdt-bg-muted);
+  overflow: hidden;
+}
+
+.rdt-variant-soft .rdt-toolbar {
+  background: var(--rdt-bg-muted);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-soft .rdt-th {
+  background-color: var(--rdt-bg-muted);
+  color: var(--rdt-text-secondary);
+  font-weight: 600;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-soft .rdt-tbody .rdt-tr {
+  background-color: var(--rdt-bg);
+}
+
+.rdt-variant-soft .rdt-td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-soft .rdt-tr:last-child .rdt-td {
+  border-bottom: none;
+}
+
+.rdt-variant-soft .rdt-tbody .rdt-tr:hover {
+  background-color: var(--rdt-bg-hover);
+}
+
+.rdt-variant-soft .rdt-pagination {
+  background: var(--rdt-bg-muted);
+  padding: 12px 20px;
+  border-top: 1px solid var(--rdt-border-subtle);
+}

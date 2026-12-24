@@ -1,6 +1,6 @@
 /* Bordered Table Variant */
 .rdt-variant-bordered {
-  border: 1px solid var(--rdt-border-strong);
+  border: 1px solid var(--rdt-border);
   border-radius: var(--rdt-radius-md);
   box-shadow: var(--rdt-shadow-sm);
   background: var(--rdt-bg);

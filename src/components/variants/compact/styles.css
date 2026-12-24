@@ -1,0 +1,40 @@
+/* Compact Table Variant (High-density executive grid) */
+.rdt-variant-compact {
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-md);
+  background: var(--rdt-bg);
+  overflow: hidden;
+}
+
+.rdt-variant-compact .rdt-toolbar {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-compact .rdt-th {
+  background-color: var(--rdt-bg-muted);
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 600;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-compact .rdt-td {
+  padding: 8px 12px;
+  font-size: var(--rdt-font-size-xs);
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-compact .rdt-tr:last-child .rdt-td {
+  border-bottom: none;
+}
+
+.rdt-variant-compact .rdt-tr:hover {
+  background-color: var(--rdt-bg-hover);
+}
+
+.rdt-variant-compact .rdt-pagination {
+  padding: 8px 14px;
+  border-top: 1px solid var(--rdt-border);
+}

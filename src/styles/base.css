@@ -225,7 +225,7 @@
 /* Variant-specific header backgrounds for pinned headers */
 .rdt-variant-modern .rdt-th.rdt-pinned-left,
 .rdt-variant-modern .rdt-th.rdt-pinned-right {
-  background-color: #f8fafc !important;
+  background-color: var(--rdt-bg-muted, #f8fafc) !important;
 }
 
 .rdt-variant-minimal .rdt-th.rdt-pinned-left,
@@ -236,6 +236,16 @@
 .rdt-variant-striped .rdt-th.rdt-pinned-left,
 .rdt-variant-striped .rdt-th.rdt-pinned-right {
   background-color: var(--rdt-bg-subtle, #f1f5f9) !important;
+}
+
+.rdt-variant-tinted .rdt-th.rdt-pinned-left,
+.rdt-variant-tinted .rdt-th.rdt-pinned-right {
+  background-color: var(--rdt-primary-light, #eff6ff) !important;
+}
+
+.rdt-variant-outlined .rdt-th.rdt-pinned-left,
+.rdt-variant-outlined .rdt-th.rdt-pinned-right {
+  background-color: var(--rdt-bg, #ffffff) !important;
 }
 
 /* Edge shadow & divider on last pinned left and first pinned right columns */
@@ -969,3 +979,155 @@
 }
 
 
+
+/* Multi-Select Bulk Actions inside Toolbar (no layout shift) */
+.rdt-toolbar.rdt-toolbar-has-selection {
+  background: var(--rdt-primary-light) !important;
+  border-bottom-color: var(--rdt-primary-border) !important;
+}
+
+.rdt-selection-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.rdt-selection-count {
+  font-weight: 600;
+  color: var(--rdt-primary);
+}
+
+.rdt-selection-clear {
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 500;
+  color: var(--rdt-text-secondary);
+  cursor: pointer;
+  border-radius: var(--rdt-radius-sm);
+  transition: background-color var(--rdt-transition-fast), color var(--rdt-transition-fast);
+}
+
+.rdt-selection-clear:hover {
+  background-color: var(--rdt-bg);
+  color: var(--rdt-text-primary);
+}
+
+.rdt-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rdt-bulk-btn-primary {
+  background-color: var(--rdt-primary);
+  border-color: var(--rdt-primary);
+  color: var(--rdt-text-inverse);
+}
+
+.rdt-bulk-btn-primary:hover:not(:disabled) {
+  background-color: var(--rdt-primary-hover);
+}
+
+.rdt-bulk-btn-danger {
+  background-color: var(--rdt-error-bg);
+  border-color: var(--rdt-error-border);
+  color: var(--rdt-error);
+}
+
+.rdt-bulk-btn-danger:hover:not(:disabled) {
+  background-color: var(--rdt-error);
+  color: #ffffff;
+}
+
+/* Hover-to-Select over Serial Number (#) Column */
+.rdt-hover-select-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.rdt-hover-select-cell .rdt-serial-num {
+  transition: opacity var(--rdt-transition-fast);
+}
+
+.rdt-hover-select-cell .rdt-hover-checkbox {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rdt-transition-fast);
+}
+
+.rdt-tr:hover .rdt-hover-select-cell .rdt-serial-num,
+.rdt-tr-selected .rdt-hover-select-cell .rdt-serial-num,
+.rdt-header-row:hover .rdt-hover-select-cell .rdt-serial-num,
+.rdt-hover-select-active .rdt-serial-num {
+  opacity: 0;
+}
+
+.rdt-tr:hover .rdt-hover-select-cell .rdt-hover-checkbox,
+.rdt-tr-selected .rdt-hover-select-cell .rdt-hover-checkbox,
+.rdt-header-row:hover .rdt-hover-select-cell .rdt-hover-checkbox,
+.rdt-hover-select-active .rdt-hover-checkbox {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Floating Start Actions Column (outside left edge of table card) */
+.rdt-th-floating-spacer,
+.rdt-td-floating-actions {
+  width: 96px;
+  min-width: 96px;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  vertical-align: middle;
+}
+
+.rdt-floating-action-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.rdt-floating-connector {
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  background-color: var(--rdt-border);
+  flex-shrink: 0;
+}
+
+.rdt-actions-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 500;
+  color: var(--rdt-text-secondary);
+  background-color: var(--rdt-bg);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--rdt-shadow-sm);
+  transition: all var(--rdt-transition-fast);
+}
+
+.rdt-actions-pill:hover,
+.rdt-actions-pill.rdt-actions-trigger-active {
+  background-color: var(--rdt-primary-light);
+  border-color: var(--rdt-primary-border);
+  color: var(--rdt-primary);
+}

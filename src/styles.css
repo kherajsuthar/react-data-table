@@ -8,3 +8,9 @@
 @import './components/variants/minimal/styles.css';
 @import './components/variants/striped/styles.css';
 @import './components/variants/modern/styles.css';
+@import './components/variants/compact/styles.css';
+@import './components/variants/elevated/styles.css';
+@import './components/variants/tinted/styles.css';
+@import './components/variants/outlined/styles.css';
+@import './components/variants/soft/styles.css';
+@import './components/variants/floating-actions/styles.css';

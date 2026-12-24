@@ -1,45 +1,45 @@
 :root {
-  /* Colors */
-  --rdt-bg: #ffffff;
-  --rdt-bg-muted: #f8fafc;
-  --rdt-bg-subtle: #f1f5f9;
-  --rdt-bg-hover: #f1f5f9;
-  --rdt-bg-selected: #eff6ff;
+  /* Colors (auto-inherit from dynamic-themes --zc-* tokens when present) */
+  --rdt-bg: var(--zc-surface, #ffffff);
+  --rdt-bg-muted: var(--zc-surface-muted, #f8fafc);
+  --rdt-bg-subtle: var(--zc-bg, #f1f5f9);
+  --rdt-bg-hover: var(--zc-menu-hover-bg, #f1f5f9);
+  --rdt-bg-selected: var(--zc-primary-soft, #eff6ff);
 
-  --rdt-text-primary: #0f172a;
-  --rdt-text-secondary: #475569;
-  --rdt-text-muted: #94a3b8;
-  --rdt-text-inverse: #ffffff;
+  --rdt-text-primary: var(--zc-fg, #0f172a);
+  --rdt-text-secondary: var(--zc-fg-muted, #475569);
+  --rdt-text-muted: var(--zc-fg-subtle, #94a3b8);
+  --rdt-text-inverse: var(--zc-primary-fg, #ffffff);
 
-  --rdt-border: #e2e8f0;
-  --rdt-border-subtle: #f1f5f9;
-  --rdt-border-strong: #cbd5e1;
+  --rdt-border: var(--zc-border, #e2e8f0);
+  --rdt-border-subtle: var(--zc-border-subtle, #f1f5f9);
+  --rdt-border-strong: var(--zc-primary-ring, #cbd5e1);
 
-  --rdt-primary: #2563eb;
-  --rdt-primary-hover: #1d4ed8;
-  --rdt-primary-light: #eff6ff;
-  --rdt-primary-border: #bfdbfe;
+  --rdt-primary: var(--zc-primary, #2563eb);
+  --rdt-primary-hover: var(--zc-primary-hover, #1d4ed8);
+  --rdt-primary-light: var(--zc-primary-soft, #eff6ff);
+  --rdt-primary-border: var(--zc-primary-ring, #bfdbfe);
 
   /* Status Colors */
-  --rdt-success: #16a34a;
-  --rdt-success-bg: #f0fdf4;
-  --rdt-success-border: #bbf7d0;
+  --rdt-success: var(--zc-success, #16a34a);
+  --rdt-success-bg: var(--zc-success-soft, #f0fdf4);
+  --rdt-success-border: var(--zc-border, #bbf7d0);
 
-  --rdt-warning: #d97706;
-  --rdt-warning-bg: #fffbeb;
-  --rdt-warning-border: #fde68a;
+  --rdt-warning: var(--zc-warning, #d97706);
+  --rdt-warning-bg: var(--zc-warning-soft, #fffbeb);
+  --rdt-warning-border: var(--zc-border, #fde68a);
 
-  --rdt-error: #dc2626;
-  --rdt-error-bg: #fef2f2;
-  --rdt-error-border: #fecaca;
+  --rdt-error: var(--zc-danger, #dc2626);
+  --rdt-error-bg: var(--zc-danger-soft, #fef2f2);
+  --rdt-error-border: var(--zc-border, #fecaca);
 
-  --rdt-info: #0284c7;
-  --rdt-info-bg: #f0f9ff;
-  --rdt-info-border: #bae6fd;
+  --rdt-info: var(--zc-info, #0284c7);
+  --rdt-info-bg: var(--zc-info-soft, #f0f9ff);
+  --rdt-info-border: var(--zc-border, #bae6fd);
 
-  --rdt-neutral: #64748b;
-  --rdt-neutral-bg: #f8fafc;
-  --rdt-neutral-border: #e2e8f0;
+  --rdt-neutral: var(--zc-fg-muted, #64748b);
+  --rdt-neutral-bg: var(--zc-surface-muted, #f8fafc);
+  --rdt-neutral-border: var(--zc-border, #e2e8f0);
 
   /* Typography */
   --rdt-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import type { ColumnDef, ColumnPinPosition, SortDirection } from '../../types/column.types';
+import type { ActionsPlacement } from '../../types/table.types';
 import { getColumnId } from '../../utils/getCellValue';
 import { parseColumnWidth } from '../../hooks/useColumnPinning';
 
@@ -10,6 +11,7 @@ export interface DataTableHeaderProps<TData = any> {
   toggleSort?: (columnId: string) => void;
   // Selection
   enableRowSelection?: boolean;
+  hoverSelect?: boolean;
   isAllSelected?: boolean;
   isPartiallySelected?: boolean;
   onToggleSelectAll?: () => void;
@@ -20,6 +22,7 @@ export interface DataTableHeaderProps<TData = any> {
   hasActions?: boolean;
   pinActions?: boolean;
   actionColumnTitle?: React.ReactNode;
+  actionsPlacement?: ActionsPlacement;
   // Drag & Reorder
   enableColumnReorder?: boolean;
   dragOverColumnId?: string | null;
@@ -44,6 +47,7 @@ export const DataTableHeader = <TData extends Record<string, any>>({
   getSortDirection,
   toggleSort,
   enableRowSelection = false,
+  hoverSelect = false,
   isAllSelected = false,
   isPartiallySelected = false,
   onToggleSelectAll,
@@ -52,6 +56,7 @@ export const DataTableHeader = <TData extends Record<string, any>>({
   hasActions = false,
   pinActions = false,
   actionColumnTitle = 'Actions',
+  actionsPlacement = 'end',
   enableColumnReorder = true,
   dragOverColumnId,
   onDragStart,
@@ -75,11 +80,28 @@ export const DataTableHeader = <TData extends Record<string, any>>({
     }
   }, [isPartiallySelected]);
 
+  const useHoverSelect = hoverSelect && enableRowSelection && serialNumber;
+  const showDedicatedSelection = enableRowSelection && !useHoverSelect;
+  const hasAnySelected = isAllSelected || isPartiallySelected;
+
   return (
     <thead className="rdt-thead">
       <tr className="rdt-tr rdt-header-row">
+        {/* 0. Floating Actions Spacer OR Start Actions Header */}
+        {hasActions && actionsPlacement === 'floating-start' && (
+          <th className="rdt-th-floating-spacer rdt-no-print" aria-hidden="true" />
+        )}
+        {hasActions && actionsPlacement === 'start' && (
+          <th
+            className="rdt-th rdt-th-actions rdt-no-print"
+            style={{ width: 64, minWidth: 64, textAlign: 'center' }}
+          >
+            {actionColumnTitle}
+          </th>
+        )}
+
         {/* 1. Select All Checkbox */}
-        {enableRowSelection && (
+        {showDedicatedSelection && (
           <th
             className={`rdt-th rdt-th-selection rdt-pinned-left rdt-no-print ${
               isLastPinnedLeft?.('__rdt_selection') ? 'rdt-pinned-last-left' : ''
@@ -97,20 +119,34 @@ export const DataTableHeader = <TData extends Record<string, any>>({
           </th>
         )}
 
-        {/* 2. Serial Number Header */}
+        {/* 2. Serial Number Header (hosts hover-select checkbox when hoverSelect is enabled) */}
         {serialNumber && (
           <th
             className={`rdt-th rdt-th-serial rdt-pinned-left ${
-              isLastPinnedLeft?.('__rdt_serial') ? 'rdt-pinned-last-left' : ''
-            }`}
+              useHoverSelect ? `rdt-hover-select-cell ${hasAnySelected ? 'rdt-hover-select-active' : ''}` : ''
+            } ${isLastPinnedLeft?.('__rdt_serial') ? 'rdt-pinned-last-left' : ''}`}
             style={{
-              left: enableRowSelection ? 44 : 0,
+              left: showDedicatedSelection ? 44 : 0,
               width: 56,
               minWidth: 56,
               textAlign: 'center',
             }}
           >
-            {serialNumberTitle}
+            {useHoverSelect ? (
+              <div className="rdt-hover-select-inner">
+                <span className="rdt-serial-num">{serialNumberTitle}</span>
+                <input
+                  ref={checkboxRef}
+                  type="checkbox"
+                  className="rdt-checkbox rdt-hover-checkbox"
+                  checked={isAllSelected}
+                  onChange={onToggleSelectAll}
+                  aria-label="Select all rows"
+                />
+              </div>
+            ) : (
+              serialNumberTitle
+            )}
           </th>
         )}
 
@@ -233,8 +269,8 @@ export const DataTableHeader = <TData extends Record<string, any>>({
           );
         })}
 
-        {/* 4. Actions Header */}
-        {hasActions && (
+        {/* 4. Actions Header (end) */}
+        {hasActions && actionsPlacement === 'end' && (
           <th
             className={`rdt-th rdt-th-actions rdt-no-print ${
               pinActions ? `rdt-pinned-right ${isFirstPinnedRight?.('__rdt_actions') ? 'rdt-pinned-first-right' : ''}` : ''
