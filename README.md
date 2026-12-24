@@ -5,6 +5,8 @@ A production-ready, feature-rich, and lightweight React data table library with 
 [![npm version](https://img.shields.io/npm/v/@kherajsuthar/dynamic-table.svg)](https://www.npmjs.com/package/@kherajsuthar/dynamic-table)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
+![@kherajsuthar/dynamic-table Preview](./assets/preview.jpg)
+
 ---
 
 ## ✨ Features
