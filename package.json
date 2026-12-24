@@ -1,5 +1,5 @@
 {
-  "name": "dynamic-tables",
+  "name": "@kherajsuthar/dynamic-table",
   "version": "1.0.0",
   "type": "module",
   "description": "A production-ready, feature-rich React data table library with 5 UI variants, column pinning, sorting, search, pagination, and PDF/Excel export.",

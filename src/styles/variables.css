@@ -1,5 +1,5 @@
 :root {
-  /* Colors (auto-inherit from dynamic-themes --zc-* tokens when present) */
+  /* Colors (auto-inherit from @kherajsuthar/dynamic-theme --zc-* tokens when present) */
   --rdt-bg: var(--zc-surface, #ffffff);
   --rdt-bg-muted: var(--zc-surface-muted, #f8fafc);
   --rdt-bg-subtle: var(--zc-bg, #f1f5f9);

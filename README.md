@@ -1,15 +1,15 @@
-# react-data-table
+# @kherajsuthar/dynamic-table
 
 A production-ready, feature-rich, and lightweight React data table library with 5 distinct UI variants, column pinning, drag-and-drop column reordering, debounced search filtering (client & server-side), pagination, custom cell renderers (Text, Badge, Avatar, Date), and fully working PDF, Excel (`.xlsx`), CSV export, and printing.
 
-[![npm version](https://img.shields.io/npm/v/react-data-table.svg)](https://www.npmjs.com/package/react-data-table)
+[![npm version](https://img.shields.io/npm/v/@kherajsuthar/dynamic-table.svg)](https://www.npmjs.com/package/@kherajsuthar/dynamic-table)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 ---
 
 ## ✨ Features
 
-- 🎨 **5 UI Variants**: `default`, `bordered`, `minimal`, `striped`, and `modern` (glassmorphism/elevated card) sharing the identical table logic.
+- 🎨 **11 UI Variants**: `default`, `bordered`, `minimal`, `striped`, `modern`, `compact`, `elevated`, `tinted`, `outlined`, `soft`, and `floating-actions` (all auto-compatible with `@kherajsuthar/dynamic-theme` light & dark modes).
 - ⚙️ **Configurable Columns**:
   - `key` / `accessorKey`: Unique field key or nested path (`user.profile.name`).
   - `title` / `header`: Custom ReactNode or string label.
@@ -54,11 +54,11 @@ A production-ready, feature-rich, and lightweight React data table library with 
 ## 📦 Installation
 
 ```bash
-npm install react-data-table
+npm install @kherajsuthar/dynamic-table
 # or
-yarn add react-data-table
+yarn add @kherajsuthar/dynamic-table
 # or
-pnpm add react-data-table
+pnpm add @kherajsuthar/dynamic-table
 ```
 
 ### Peer Dependencies
@@ -75,8 +75,8 @@ Import the component and stylesheet:
 
 ```tsx
 import React from 'react';
-import { DataTable, type ColumnDef } from 'react-data-table';
-import 'react-data-table/styles.css';
+import { DataTable, type ColumnDef } from '@kherajsuthar/dynamic-table';
+import '@kherajsuthar/dynamic-table/styles.css';
 
 interface User {
   id: number;
@@ -189,7 +189,7 @@ Switch variants using the `variant` prop or dedicated component exports:
 <DataTable data={data} columns={columns} variant="modern" />
 
 // Or via dedicated variant components:
-import { ModernTable, BorderedTable, StripedTable, MinimalTable, DefaultTable } from 'react-data-table';
+import { ModernTable, BorderedTable, StripedTable, MinimalTable, DefaultTable } from '@kherajsuthar/dynamic-table';
 
 <ModernTable data={data} columns={columns} />
 <BorderedTable data={data} columns={columns} />
@@ -268,7 +268,7 @@ Export options are available in the table toolbar by default:
 />
 
 // 3. Programmatic export:
-import { exportToCSV, exportToXLSX, exportToPDF, generateCSVContent, printTable } from 'react-data-table';
+import { exportToCSV, exportToXLSX, exportToPDF, generateCSVContent, printTable } from '@kherajsuthar/dynamic-table';
 
 // Trigger download for entire table data
 exportToCSV(data, columns, 'all-users.csv');
