@@ -7,6 +7,9 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
+  banner: {
+    js: '"use client";',
+  },
   onSuccess: async () => {
     try {
       if (fs.existsSync('dist/style.css')) {
