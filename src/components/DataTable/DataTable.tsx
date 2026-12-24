@@ -6,6 +6,7 @@ import { DataTableHeader } from './DataTableHeader';
 import { DataTableBody } from './DataTableBody';
 import { DataTablePagination } from './DataTablePagination';
 import { DataTableGrid } from './DataTableGrid';
+import { DataTableExportDrawer } from './DataTableExportDrawer';
 
 export const DataTable = <TData extends Record<string, any>>(props: DataTableProps<TData>): React.ReactNode => {
   const {
@@ -54,6 +55,10 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
     onLoadMore,
     hasMore = false,
     isLoadingMore = false,
+    // Export Drawer
+    enableExportDrawer = true,
+    exportDrawerOpen: controlledExportDrawerOpen,
+    onExportDrawerOpenChange,
     // View Modes & Grid Layout
     viewMode: controlledViewMode,
     defaultViewMode = 'table',
@@ -71,6 +76,16 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
   const sentinelRef = useRef<HTMLDivElement>(null);
   const table = useDataTable(props, containerRef);
   const [printDate, setPrintDate] = useState('');
+
+  const [internalExportDrawerOpen, setInternalExportDrawerOpen] = useState(false);
+  const isExportDrawerOpen =
+    controlledExportDrawerOpen !== undefined ? controlledExportDrawerOpen : internalExportDrawerOpen;
+  const setExportDrawerOpen = (open: boolean) => {
+    if (controlledExportDrawerOpen === undefined) {
+      setInternalExportDrawerOpen(open);
+    }
+    onExportDrawerOpenChange?.(open);
+  };
 
   const effectivePaginationMode = paginationMode ?? (props.paginate === false ? 'none' : 'pages');
 
@@ -217,6 +232,8 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
           onExportPDF={table.exportToPDF}
           onExportJSON={table.exportToJSON}
           onPrint={table.print}
+          enableExportDrawer={enableExportDrawer}
+          onOpenExportDrawer={() => setExportDrawerOpen(true)}
           viewMode={currentViewMode}
           onViewModeChange={handleViewModeChange}
           enableViewModeToggle={enableViewModeToggle}
@@ -367,6 +384,19 @@ export const DataTable = <TData extends Record<string, any>>(props: DataTablePro
 
       {/* 5. Footer Slot */}
       {footerSlot && <div className="rdt-footer-slot">{footerSlot}</div>}
+
+      {/* 6. Right-side Print & Export Setup Drawer */}
+      {enableExportDrawer && (
+        <DataTableExportDrawer
+          open={isExportDrawerOpen}
+          onClose={() => setExportDrawerOpen(false)}
+          columns={table.allColumns}
+          defaultTitle={title}
+          defaultTemplateStyle={table.defaultExportTemplateStyle}
+          defaultSerialNumber={serialNumber}
+          onExport={table.runExport}
+        />
+      )}
     </div>
   );
 };

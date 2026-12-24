@@ -31,6 +31,22 @@ export interface BulkAction<TData = any> {
 export type ViewMode = 'table' | 'grid' | 'list' | 'card' | 'row' | 'column';
 export type PaginationMode = 'pages' | 'infinite' | 'none';
 export type ActionsPlacement = 'end' | 'start' | 'floating-start';
+export type ExportTemplateStyle = 'minimal' | 'bordered' | 'striped';
+export type ExportPaperSize = 'a4' | 'letter' | 'legal';
+export type ExportOrientation = 'portrait' | 'landscape';
+export type ExportDensity = 'compact' | 'normal' | 'comfortable';
+
+export interface ExportConfig {
+  format: 'print' | 'pdf' | 'xlsx' | 'csv' | 'json';
+  templateStyle?: ExportTemplateStyle;
+  paperSize?: ExportPaperSize;
+  orientation?: ExportOrientation;
+  density?: ExportDensity;
+  selectedColumnIds?: string[];
+  includeSerialNumber?: boolean;
+  filename?: string;
+  title?: string;
+}
 
 export interface GridColumnsResponsive {
   xs?: number;
@@ -175,6 +191,14 @@ export interface DataTableProps<TData = any> {
   exportFormats?: ('csv' | 'xlsx' | 'pdf' | 'json')[];
   /** Custom CSV export options */
   exportCSVOptions?: { delimiter?: string; includeBOM?: boolean };
+  /** Override print/PDF template style ('minimal' | 'bordered' | 'striped'). Defaults to matching the active table variant */
+  exportTemplateStyle?: ExportTemplateStyle;
+  /** Enable the built-in right-side Print/Export customization drawer @default true */
+  enableExportDrawer?: boolean;
+  /** Controlled open state for the Print/Export drawer */
+  exportDrawerOpen?: boolean;
+  /** Callback when the Print/Export drawer open state changes */
+  onExportDrawerOpenChange?: (open: boolean) => void;
 
   // Feedback States
   loading?: boolean;

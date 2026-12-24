@@ -94,6 +94,12 @@ export const DataTableRow = <TData extends Record<string, any>>({
   const useHoverSelect = hoverSelect && enableRowSelection && serialNumber;
   const showDedicatedSelection = enableRowSelection && !useHoverSelect;
   const displayIndex = serialIndex !== undefined ? serialIndex : rowIndex + 1;
+  const leadingOffset =
+    actions && actionsPlacement === 'floating-start'
+      ? 96
+      : actions && actionsPlacement === 'start'
+        ? 64
+        : 0;
 
   return (
     <tr
@@ -102,7 +108,7 @@ export const DataTableRow = <TData extends Record<string, any>>({
       onClick={handleRowClick}
       onContextMenu={handleRowContextMenu}
     >
-      {/* 0. Floating Start Actions Pill OR Start Actions Cell */}
+      {/* 0. Floating Start Actions Pill OR Start Actions Cell (pinned left so it never scrolls horizontally) */}
       {actions && actionsPlacement === 'floating-start' && (
         <td className="rdt-td-floating-actions rdt-no-print">
           <div className="rdt-floating-action-wrap">
@@ -120,8 +126,8 @@ export const DataTableRow = <TData extends Record<string, any>>({
       )}
       {actions && actionsPlacement === 'start' && (
         <td
-          className="rdt-td rdt-td-actions rdt-no-print"
-          style={{ width: 64, minWidth: 64, textAlign: 'center', padding: '6px 8px' }}
+          className="rdt-td rdt-td-actions rdt-pinned-left rdt-no-print"
+          style={{ left: 0, width: 64, minWidth: 64, textAlign: 'center', padding: '6px 8px' }}
         >
           <DataTableActions
             ref={actionsRef}
@@ -139,7 +145,7 @@ export const DataTableRow = <TData extends Record<string, any>>({
           className={`rdt-td rdt-td-selection rdt-pinned-left rdt-no-print ${
             isLastPinnedLeft?.('__rdt_selection') ? 'rdt-pinned-last-left' : ''
           }`}
-          style={{ left: 0, width: 44, minWidth: 44 }}
+          style={{ left: leadingOffset, width: 44, minWidth: 44 }}
         >
           <input
             type="checkbox"
@@ -161,7 +167,7 @@ export const DataTableRow = <TData extends Record<string, any>>({
             useHoverSelect ? `rdt-hover-select-cell ${isSelected ? 'rdt-hover-select-active' : ''}` : ''
           } ${isLastPinnedLeft?.('__rdt_serial') ? 'rdt-pinned-last-left' : ''}`}
           style={{
-            left: showDedicatedSelection ? 44 : 0,
+            left: leadingOffset + (showDedicatedSelection ? 44 : 0),
             width: 56,
             minWidth: 56,
             textAlign: 'center',

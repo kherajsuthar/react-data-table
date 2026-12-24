@@ -1,12 +1,26 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react';
 import type { ColumnDef, ColumnPinPosition, SortDirection } from '../types/column.types';
-import type { ColumnPinningState, DataTableProps, SortConfig } from '../types/table.types';
+import type {
+  ColumnPinningState,
+  DataTableProps,
+  ExportConfig,
+  ExportTemplateStyle,
+  SortConfig,
+} from '../types/table.types';
 import { useTableSearch } from './useTableSearch';
 import { useTableSort } from './useTableSort';
 import { useTablePagination, type UseTablePaginationReturn } from './useTablePagination';
 import { useColumnPinning } from './useColumnPinning';
 import { useColumnReorder } from './useColumnReorder';
-import { exportToCSV, exportToXLSX, exportToPDF, exportToJSON, printTable } from '../utils/exportData';
+import {
+  exportToCSV,
+  exportToXLSX,
+  exportToPDF,
+  exportToJSON,
+  filterColumnsByIds,
+  printTable,
+  resolveExportTemplateStyle,
+} from '../utils/exportData';
 import { getColumnId } from '../utils/getCellValue';
 
 export interface UseDataTableReturn<TData = any> {
@@ -66,6 +80,8 @@ export interface UseDataTableReturn<TData = any> {
   exportToPDF: (customFilename?: string) => void;
   exportToJSON: (customFilename?: string) => void;
   print: () => void;
+  runExport: (config: ExportConfig) => void;
+  defaultExportTemplateStyle: ExportTemplateStyle;
 }
 
 export function useDataTable<TData = any>(
@@ -264,6 +280,15 @@ export function useDataTable<TData = any>(
     return reorderedUserDataColumns.filter((col, idx) => isColumnVisible(getColumnId(col, idx)));
   }, [reorderedUserDataColumns, isColumnVisible]);
 
+  const effectiveActionsPlacement =
+    props.actionsPlacement ?? (props.variant === 'floating-actions' ? 'floating-start' : 'end');
+  const leadingActionWidth =
+    props.actions && effectiveActionsPlacement === 'floating-start'
+      ? 96
+      : props.actions && effectiveActionsPlacement === 'start'
+        ? 64
+        : 0;
+
   // 7. Column Pinning (applies to active data columns)
   const {
     pinning,
@@ -280,9 +305,15 @@ export function useDataTable<TData = any>(
     initialPinning: initialPinnedColumns,
     enableRowSelection: enableRowSelection && !(props.hoverSelect && props.serialNumber !== false),
     serialNumber: props.serialNumber,
-    hasActions: !!props.actions && props.actionsPlacement !== 'floating-start' && props.variant !== 'floating-actions',
+    hasActions: !!props.actions && effectiveActionsPlacement === 'end',
     pinActions: Boolean(props.pinActions),
+    leadingWidth: leadingActionWidth,
   });
+
+  const defaultExportTemplateStyle = useMemo(
+    () => props.exportTemplateStyle ?? resolveExportTemplateStyle(props.variant),
+    [props.exportTemplateStyle, props.variant]
+  );
 
   // 8. Export functions (exports entire table dataset across all pages)
   const handleExportCSV = useCallback(
@@ -311,9 +342,13 @@ export function useDataTable<TData = any>(
     (customFilename?: string) => {
       onExport?.('pdf', sortedData);
       props.onExportPDF?.(sortedData);
-      exportToPDF(sortedData, activeDataColumns, customFilename || exportFileName, props.title || 'Table Report');
+      exportToPDF(sortedData, activeDataColumns, {
+        filename: customFilename || exportFileName,
+        documentTitle: props.title || 'Table Report',
+        templateStyle: defaultExportTemplateStyle,
+      });
     },
-    [sortedData, activeDataColumns, exportFileName, onExport, props.onExportPDF, props.title]
+    [sortedData, activeDataColumns, exportFileName, onExport, props.onExportPDF, props.title, defaultExportTemplateStyle]
   );
 
   const handleExportJSON = useCallback(
@@ -326,8 +361,95 @@ export function useDataTable<TData = any>(
   );
 
   const handlePrint = useCallback(() => {
-    printTable(props.title || 'React Data Table', containerRef?.current);
-  }, [props.title, containerRef]);
+    printTable({
+      title: props.title || 'React Data Table',
+      element: containerRef?.current,
+      rows: sortedData,
+      columns: activeDataColumns,
+      serialNumber: props.serialNumber ?? true,
+      templateStyle: defaultExportTemplateStyle,
+    });
+  }, [props.title, props.serialNumber, containerRef, sortedData, activeDataColumns, defaultExportTemplateStyle]);
+
+  const runExport = useCallback(
+    (config: ExportConfig) => {
+      const targetCols = filterColumnsByIds(userColumns, config.selectedColumnIds);
+      const targetFilename = config.filename || exportFileName;
+      const targetTitle = config.title || props.title || 'Table Report';
+      const style = config.templateStyle || defaultExportTemplateStyle;
+
+      if (config.format === 'print') {
+        printTable({
+          title: targetTitle,
+          element: containerRef?.current,
+          rows: sortedData,
+          columns: targetCols,
+          serialNumber: config.includeSerialNumber ?? (props.serialNumber ?? true),
+          templateStyle: style,
+          paperSize: config.paperSize,
+          orientation: config.orientation,
+          density: config.density,
+          selectedColumnIds: config.selectedColumnIds,
+        });
+        return;
+      }
+
+      if (config.format === 'pdf') {
+        onExport?.('pdf', sortedData);
+        props.onExportPDF?.(sortedData);
+        exportToPDF(sortedData, targetCols, {
+          filename: targetFilename,
+          documentTitle: targetTitle,
+          templateStyle: style,
+          paperSize: config.paperSize,
+          orientation: config.orientation,
+          density: config.density,
+          selectedColumnIds: config.selectedColumnIds,
+          includeSerialNumber: config.includeSerialNumber,
+        });
+        return;
+      }
+
+      if (config.format === 'xlsx') {
+        onExport?.('xlsx', sortedData);
+        props.onExportXLSX?.(sortedData);
+        exportToXLSX(sortedData, targetCols, targetFilename);
+        return;
+      }
+
+      if (config.format === 'csv') {
+        onExport?.('csv', sortedData);
+        props.onExportCSV?.(sortedData);
+        exportToCSV(sortedData, targetCols, {
+          filename: targetFilename,
+          delimiter: props.exportCSVOptions?.delimiter,
+          includeBOM: props.exportCSVOptions?.includeBOM,
+        });
+        return;
+      }
+
+      if (config.format === 'json') {
+        onExport?.('json', sortedData);
+        props.onExportJSON?.(sortedData);
+        exportToJSON(sortedData, targetFilename);
+      }
+    },
+    [
+      userColumns,
+      exportFileName,
+      props.title,
+      props.serialNumber,
+      props.onExportPDF,
+      props.onExportXLSX,
+      props.onExportCSV,
+      props.onExportJSON,
+      props.exportCSVOptions,
+      defaultExportTemplateStyle,
+      containerRef,
+      sortedData,
+      onExport,
+    ]
+  );
 
   return {
     // Data
@@ -395,5 +517,7 @@ export function useDataTable<TData = any>(
     exportToPDF: handleExportPDF,
     exportToJSON: handleExportJSON,
     print: handlePrint,
+    runExport,
+    defaultExportTemplateStyle,
   };
 }

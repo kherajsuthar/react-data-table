@@ -28,6 +28,7 @@ export interface UseColumnPinningOptions<TData = any> {
   serialNumber?: boolean;
   hasActions?: boolean;
   pinActions?: boolean;
+  leadingWidth?: number;
 }
 
 export interface UseColumnPinningReturn<TData = any> {
@@ -49,6 +50,7 @@ export function useColumnPinning<TData = any>({
   serialNumber = false,
   hasActions = false,
   pinActions = false,
+  leadingWidth = 0,
 }: UseColumnPinningOptions<TData>): UseColumnPinningReturn<TData> {
   const defaultPinning = useMemo<ColumnPinningState>(() => {
     const left: string[] = initialPinning?.left ? [...initialPinning.left] : [];
@@ -125,7 +127,7 @@ export function useColumnPinning<TData = any>({
 
   // Compute exact pixel offsets for sticky positioning
   const offsets = useMemo(() => {
-    let currentLeft = 0;
+    let currentLeft = leadingWidth;
     if (enableRowSelection) currentLeft += 44;
     if (serialNumber) currentLeft += 56;
 
@@ -163,7 +165,7 @@ export function useColumnPinning<TData = any>({
       lastLeftId,
       firstRightId,
     };
-  }, [orderedColumns, pinning, enableRowSelection, serialNumber, hasActions, pinActions]);
+  }, [orderedColumns, pinning, enableRowSelection, serialNumber, hasActions, pinActions, leadingWidth]);
 
   const getStickyOffset = useCallback(
     (columnId: string): number | undefined => {

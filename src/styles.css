@@ -14,3 +14,4 @@
 @import './components/variants/outlined/styles.css';
 @import './components/variants/soft/styles.css';
 @import './components/variants/floating-actions/styles.css';
+@import './styles/floating-actions.css';

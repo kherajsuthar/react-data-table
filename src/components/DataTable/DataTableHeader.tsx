@@ -83,18 +83,24 @@ export const DataTableHeader = <TData extends Record<string, any>>({
   const useHoverSelect = hoverSelect && enableRowSelection && serialNumber;
   const showDedicatedSelection = enableRowSelection && !useHoverSelect;
   const hasAnySelected = isAllSelected || isPartiallySelected;
+  const leadingOffset =
+    hasActions && actionsPlacement === 'floating-start'
+      ? 96
+      : hasActions && actionsPlacement === 'start'
+        ? 64
+        : 0;
 
   return (
     <thead className="rdt-thead">
       <tr className="rdt-tr rdt-header-row">
-        {/* 0. Floating Actions Spacer OR Start Actions Header */}
+        {/* 0. Floating Actions Spacer OR Start Actions Header (pinned left so it never scrolls horizontally) */}
         {hasActions && actionsPlacement === 'floating-start' && (
           <th className="rdt-th-floating-spacer rdt-no-print" aria-hidden="true" />
         )}
         {hasActions && actionsPlacement === 'start' && (
           <th
-            className="rdt-th rdt-th-actions rdt-no-print"
-            style={{ width: 64, minWidth: 64, textAlign: 'center' }}
+            className="rdt-th rdt-th-actions rdt-pinned-left rdt-no-print"
+            style={{ left: 0, width: 64, minWidth: 64, textAlign: 'center' }}
           >
             {actionColumnTitle}
           </th>
@@ -106,7 +112,7 @@ export const DataTableHeader = <TData extends Record<string, any>>({
             className={`rdt-th rdt-th-selection rdt-pinned-left rdt-no-print ${
               isLastPinnedLeft?.('__rdt_selection') ? 'rdt-pinned-last-left' : ''
             }`}
-            style={{ left: 0, width: 44, minWidth: 44 }}
+            style={{ left: leadingOffset, width: 44, minWidth: 44 }}
           >
             <input
               ref={checkboxRef}
@@ -126,7 +132,7 @@ export const DataTableHeader = <TData extends Record<string, any>>({
               useHoverSelect ? `rdt-hover-select-cell ${hasAnySelected ? 'rdt-hover-select-active' : ''}` : ''
             } ${isLastPinnedLeft?.('__rdt_serial') ? 'rdt-pinned-last-left' : ''}`}
             style={{
-              left: showDedicatedSelection ? 44 : 0,
+              left: leadingOffset + (showDedicatedSelection ? 44 : 0),
               width: 56,
               minWidth: 56,
               textAlign: 'center',

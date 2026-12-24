@@ -4,6 +4,7 @@ export * from './DataTableBody';
 export * from './DataTableRow';
 export * from './DataTableCell';
 export * from './DataTableToolbar';
+export * from './DataTableExportDrawer';
 export * from './DataTablePagination';
 export * from './DataTableActions';
 export * from './ActionIcons';
