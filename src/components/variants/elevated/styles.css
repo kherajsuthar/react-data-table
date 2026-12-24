@@ -1,0 +1,40 @@
+/* Elevated Table Variant (Floating card with soft depth) */
+.rdt-variant-elevated {
+  border: 1px solid var(--rdt-border-subtle);
+  border-radius: var(--rdt-radius-xl);
+  background: var(--rdt-bg);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.12), 0 4px 12px -4px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.rdt-variant-elevated .rdt-toolbar {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-elevated .rdt-th {
+  background-color: var(--rdt-bg-muted);
+  color: var(--rdt-text-primary);
+  font-weight: 600;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-variant-elevated .rdt-td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-variant-elevated .rdt-tr:last-child .rdt-td {
+  border-bottom: none;
+}
+
+.rdt-variant-elevated .rdt-tr:hover {
+  background-color: var(--rdt-bg-hover);
+}
+
+.rdt-variant-elevated .rdt-pagination {
+  padding: 14px 22px;
+  background-color: var(--rdt-bg-muted);
+  border-top: 1px solid var(--rdt-border-subtle);
+}

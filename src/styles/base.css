@@ -1,0 +1,1350 @@
+.rdt-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  position: relative;
+  font-family: var(--rdt-font-family);
+  color: var(--rdt-text-primary);
+  background-color: var(--rdt-bg);
+}
+
+.rdt-container *,
+.rdt-container *::before,
+.rdt-container *::after {
+  box-sizing: inherit;
+}
+
+.rdt-table-wrapper {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rdt-border) transparent;
+}
+
+.rdt-table-wrapper::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.rdt-table-wrapper::-webkit-scrollbar-track {
+  background: var(--rdt-bg-subtle);
+  border-radius: 4px;
+}
+
+.rdt-table-wrapper::-webkit-scrollbar-thumb {
+  background: var(--rdt-border);
+  border-radius: 4px;
+}
+
+.rdt-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--rdt-text-muted);
+}
+
+.rdt-table {
+  width: 100%;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: var(--rdt-font-size-sm);
+  line-height: 1.5;
+  table-layout: auto;
+}
+
+/* Headings & Cells */
+.rdt-th,
+.rdt-td {
+  padding: 12px 16px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.rdt-th {
+  font-weight: 600;
+  color: var(--rdt-text-secondary);
+  background-color: var(--rdt-bg-muted);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.rdt-th-sortable {
+  cursor: pointer;
+  transition: background-color var(--rdt-transition-fast);
+}
+
+.rdt-th-sortable:hover {
+  background-color: var(--rdt-bg-subtle);
+}
+
+.rdt-th-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rdt-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  color: var(--rdt-text-muted);
+  cursor: grab;
+  opacity: 0.5;
+  transition: opacity var(--rdt-transition-fast);
+}
+
+.rdt-th:hover .rdt-drag-handle {
+  opacity: 1;
+}
+
+.rdt-th-dragover {
+  background-color: rgba(37, 99, 235, 0.1) !important;
+  border-left: 2px solid var(--rdt-primary) !important;
+}
+
+.rdt-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  color: var(--rdt-text-muted);
+  cursor: pointer;
+  border-radius: var(--rdt-radius-sm);
+  opacity: 0.5;
+  transition: all var(--rdt-transition-fast);
+}
+
+.rdt-th:hover .rdt-pin-btn,
+.rdt-pin-btn.rdt-pin-active {
+  opacity: 1;
+}
+
+.rdt-pin-btn:hover {
+  background-color: var(--rdt-bg-subtle);
+  color: var(--rdt-primary);
+}
+
+.rdt-pin-btn.rdt-pin-active {
+  color: var(--rdt-primary);
+}
+
+.rdt-sort-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--rdt-text-muted);
+  transition: transform var(--rdt-transition-fast), color var(--rdt-transition-fast);
+}
+
+.rdt-sort-icon.rdt-sort-active {
+  color: var(--rdt-primary);
+}
+
+/* Rows */
+.rdt-tr {
+  transition: background-color var(--rdt-transition-fast);
+}
+
+.rdt-tr-clickable {
+  cursor: pointer;
+}
+
+.rdt-tr-selected {
+  background-color: var(--rdt-bg-selected) !important;
+}
+
+/* Sticky Header */
+.rdt-sticky-header .rdt-th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+/* Pinned Columns (Sticky Horizontal Position) */
+.rdt-pinned-left,
+.rdt-pinned-right {
+  position: sticky !important;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+/* 1. Header Pinned Cells (Solid opaque background) */
+.rdt-th.rdt-pinned-left,
+.rdt-th.rdt-pinned-right {
+  z-index: 4;
+  background-color: var(--rdt-bg-muted, #f8fafc) !important;
+}
+
+.rdt-sticky-header .rdt-th.rdt-pinned-left,
+.rdt-sticky-header .rdt-th.rdt-pinned-right {
+  z-index: 6;
+  background-color: var(--rdt-bg-muted, #f8fafc) !important;
+}
+
+/* 2. Body Pinned Cells (Solid opaque background - scrolling content will NEVER show through) */
+.rdt-td.rdt-pinned-left,
+.rdt-td.rdt-pinned-right {
+  background-color: var(--rdt-bg, #ffffff) !important;
+}
+
+/* Striped variant even rows */
+.rdt-variant-striped .rdt-tbody .rdt-tr:nth-child(even) .rdt-td.rdt-pinned-left,
+.rdt-variant-striped .rdt-tbody .rdt-tr:nth-child(even) .rdt-td.rdt-pinned-right {
+  background-color: var(--rdt-bg-muted, #f8fafc) !important;
+}
+
+/* Striped variant odd rows */
+.rdt-variant-striped .rdt-tbody .rdt-tr:nth-child(odd) .rdt-td.rdt-pinned-left,
+.rdt-variant-striped .rdt-tbody .rdt-tr:nth-child(odd) .rdt-td.rdt-pinned-right {
+  background-color: var(--rdt-bg, #ffffff) !important;
+}
+
+/* Hover state on rows for pinned cells */
+.rdt-tr:hover .rdt-td.rdt-pinned-left,
+.rdt-tr:hover .rdt-td.rdt-pinned-right {
+  background-color: var(--rdt-bg-hover, var(--rdt-bg-subtle, #f1f5f9)) !important;
+}
+
+/* Selected row state for pinned cells */
+.rdt-tr-selected .rdt-td.rdt-pinned-left,
+.rdt-tr-selected .rdt-td.rdt-pinned-right {
+  background-color: var(--rdt-bg-selected, #eff6ff) !important;
+}
+
+/* Variant-specific header backgrounds for pinned headers */
+.rdt-variant-modern .rdt-th.rdt-pinned-left,
+.rdt-variant-modern .rdt-th.rdt-pinned-right {
+  background-color: var(--rdt-bg-muted, #f8fafc) !important;
+}
+
+.rdt-variant-minimal .rdt-th.rdt-pinned-left,
+.rdt-variant-minimal .rdt-th.rdt-pinned-right {
+  background-color: var(--rdt-bg, #ffffff) !important;
+}
+
+.rdt-variant-striped .rdt-th.rdt-pinned-left,
+.rdt-variant-striped .rdt-th.rdt-pinned-right {
+  background-color: var(--rdt-bg-subtle, #f1f5f9) !important;
+}
+
+.rdt-variant-tinted .rdt-th.rdt-pinned-left,
+.rdt-variant-tinted .rdt-th.rdt-pinned-right {
+  background-color: var(--rdt-primary-light, #eff6ff) !important;
+}
+
+.rdt-variant-outlined .rdt-th.rdt-pinned-left,
+.rdt-variant-outlined .rdt-th.rdt-pinned-right {
+  background-color: var(--rdt-bg, #ffffff) !important;
+}
+
+/* Edge shadow & divider on last pinned left and first pinned right columns */
+.rdt-pinned-last-left {
+  box-shadow: 3px 0 6px -2px rgba(0, 0, 0, 0.12) !important;
+  border-right: 1px solid var(--rdt-border-subtle, #e2e8f0) !important;
+}
+
+.rdt-pinned-first-right {
+  box-shadow: -3px 0 6px -2px rgba(0, 0, 0, 0.12) !important;
+  border-left: 1px solid var(--rdt-border-subtle, #e2e8f0) !important;
+}
+
+/* Size Variants */
+.rdt-size-sm .rdt-th,
+.rdt-size-sm .rdt-td {
+  padding: 8px 12px;
+  font-size: var(--rdt-font-size-xs);
+}
+
+.rdt-size-lg .rdt-th,
+.rdt-size-lg .rdt-td {
+  padding: 16px 20px;
+  font-size: var(--rdt-font-size-md);
+}
+
+/* Layout Compact */
+.rdt-layout-compact .rdt-th,
+.rdt-layout-compact .rdt-td {
+  padding: 6px 10px;
+  font-size: var(--rdt-font-size-xs);
+}
+
+/* Layout Card (or Mobile Auto) */
+@media (max-width: 768px) {
+  .rdt-layout-auto .rdt-thead {
+    display: none;
+  }
+  .rdt-layout-auto .rdt-tbody,
+  .rdt-layout-auto .rdt-tr,
+  .rdt-layout-auto .rdt-td {
+    display: block;
+    width: 100%;
+  }
+  .rdt-layout-auto .rdt-tr {
+    margin-bottom: 12px;
+    border: 1px solid var(--rdt-border);
+    border-radius: var(--rdt-radius-md);
+    background: var(--rdt-bg);
+    padding: 8px 12px;
+  }
+  .rdt-layout-auto .rdt-td {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rdt-border-subtle);
+  }
+  .rdt-layout-auto .rdt-td:last-child {
+    border-bottom: none;
+  }
+}
+
+/* =========================================================================
+   Responsive Mobile Table (High-Density 12px Typography & Compact View)
+   ========================================================================= */
+@media (max-width: 768px) {
+  .rdt-table-wrapper {
+    overflow-x: auto !important;
+    display: block !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .rdt-table {
+    width: 100%;
+    min-width: 100%;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Compact 12px cells on small screens */
+  .rdt-th,
+  .rdt-td {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .rdt-th {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .rdt-th-content {
+    gap: 6px;
+  }
+
+  .rdt-sort-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .rdt-pin-btn {
+    padding: 1px 3px;
+  }
+
+  .rdt-pin-btn svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .rdt-drag-handle svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Compact Selection, Serial, and Actions columns on mobile */
+  .rdt-th.rdt-th-selection,
+  .rdt-td.rdt-td-selection {
+    padding: 6px 8px;
+  }
+
+  .rdt-th.rdt-th-serial,
+  .rdt-td.rdt-td-serial {
+    padding: 6px 6px;
+    font-size: 11px;
+  }
+
+  .rdt-th.rdt-th-actions,
+  .rdt-td.rdt-td-actions {
+    padding: 4px 6px;
+  }
+
+  /* Responsive Size Variants */
+  .rdt-size-sm .rdt-th,
+  .rdt-size-sm .rdt-td {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .rdt-size-lg .rdt-th,
+  .rdt-size-lg .rdt-td {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .rdt-layout-compact .rdt-th,
+  .rdt-layout-compact .rdt-td {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+
+/* Extra-small mobile screens (<= 480px) */
+@media (max-width: 480px) {
+  .rdt-table {
+    font-size: 11.5px;
+  }
+
+  .rdt-th,
+  .rdt-td {
+    padding: 6px 8px;
+    font-size: 11.5px;
+  }
+
+  .rdt-th {
+    font-size: 11px;
+  }
+
+  .rdt-th.rdt-th-selection,
+  .rdt-td.rdt-td-selection {
+    padding: 4px 6px;
+  }
+
+  .rdt-th.rdt-th-serial,
+  .rdt-td.rdt-td-serial {
+    padding: 4px;
+    font-size: 10.5px;
+  }
+
+  .rdt-th.rdt-th-actions,
+  .rdt-td.rdt-td-actions {
+    padding: 3px 4px;
+  }
+}
+
+/* =========================================================================
+   Card / Grid View Styles (Column / Card Mode)
+   ========================================================================= */
+.rdt-cards-grid {
+  display: grid;
+  width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  background-color: var(--rdt-bg);
+}
+
+@media (max-width: 640px) {
+  .rdt-cards-grid {
+    grid-template-columns: repeat(var(--rdt-grid-cols-sm, 1), minmax(0, 1fr)) !important;
+    padding: 12px;
+    gap: 12px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .rdt-cards-grid {
+    grid-template-columns: repeat(var(--rdt-grid-cols-md, 2), minmax(0, 1fr));
+  }
+}
+
+/* Card item */
+.rdt-card {
+  background-color: var(--rdt-bg);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-lg, 10px);
+  padding: 16px;
+  box-shadow: var(--rdt-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform var(--rdt-transition-fast), box-shadow var(--rdt-transition-fast), border-color var(--rdt-transition-fast);
+  position: relative;
+  box-sizing: border-box;
+}
+
+.rdt-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--rdt-shadow-md);
+  border-color: var(--rdt-border-focus, #94a3b8);
+}
+
+.rdt-card-clickable {
+  cursor: pointer;
+}
+
+.rdt-card-selected {
+  border-color: var(--rdt-primary) !important;
+  background-color: rgba(37, 99, 235, 0.04) !important;
+  box-shadow: 0 0 0 1px var(--rdt-primary) !important;
+}
+
+/* Card Header */
+.rdt-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+
+.rdt-card-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rdt-card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rdt-card-serial {
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 600;
+  color: var(--rdt-text-muted);
+  background-color: var(--rdt-bg-muted);
+  padding: 2px 7px;
+  border-radius: var(--rdt-radius-full);
+  line-height: 1.2;
+}
+
+.rdt-card-primary-title {
+  font-weight: 600;
+  font-size: var(--rdt-font-size-md, 14px);
+  color: var(--rdt-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdt-card-actions {
+  display: flex;
+  align-items: center;
+}
+
+/* Card Body */
+.rdt-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rdt-card-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--rdt-font-size-sm);
+  padding: 2px 0;
+}
+
+.rdt-card-label {
+  color: var(--rdt-text-secondary);
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.rdt-card-value {
+  color: var(--rdt-text-primary);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdt-custom-card-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.rdt-grid-state {
+  grid-column: 1 / -1;
+  padding: 48px 16px;
+  text-align: center;
+  width: 100%;
+}
+
+.rdt-layout-card .rdt-thead {
+  display: none;
+}
+.rdt-layout-card .rdt-tbody,
+.rdt-layout-card .rdt-tr,
+.rdt-layout-card .rdt-td {
+  display: block;
+  width: 100%;
+}
+.rdt-layout-card .rdt-tr {
+  margin-bottom: 12px;
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-md);
+  background: var(--rdt-bg);
+  padding: 12px 16px;
+  box-shadow: var(--rdt-shadow-sm);
+}
+.rdt-layout-card .rdt-td {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rdt-border-subtle);
+}
+.rdt-layout-card .rdt-td:last-child {
+  border-bottom: none;
+}
+
+/* Empty, Loading, and Error States */
+.rdt-empty-state,
+.rdt-loading-state,
+.rdt-error-state {
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.rdt-empty-content,
+.rdt-loading-content,
+.rdt-error-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--rdt-text-muted);
+}
+
+.rdt-error-content {
+  color: var(--rdt-error);
+}
+
+.rdt-error-text {
+  font-weight: 500;
+  color: var(--rdt-text-primary);
+}
+
+.rdt-spinner {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--rdt-border);
+  border-top-color: var(--rdt-primary);
+  border-radius: 50%;
+  animation: rdt-spin 0.8s linear infinite;
+}
+
+@keyframes rdt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Print-only element hidden on regular screen */
+.rdt-print-only {
+  display: none !important;
+}
+
+/* Clean & Compact Print Layout (Full Width, Smaller Headings, No Selection/Actions/Variant Switchers) */
+@media print {
+  @page {
+    margin: 10mm;
+    size: auto;
+  }
+
+  html,
+  body {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 8pt !important;
+    line-height: 1.3 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Print Header with Table Title */
+  .rdt-print-only {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    margin-bottom: 6px !important;
+    padding-bottom: 4px !important;
+    border-bottom: 1.5px solid #d1d5db !important;
+    width: 100% !important;
+  }
+
+  .rdt-print-title {
+    font-size: 11pt !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .rdt-print-date {
+    font-size: 7.5pt !important;
+    color: #6b7280 !important;
+  }
+
+  /* 1. 100% Width Layout Containers */
+  .rdt-container,
+  .rdt-table-wrapper,
+  .rdt-variant-default,
+  .rdt-variant-bordered,
+  .rdt-variant-minimal,
+  .rdt-variant-striped,
+  .rdt-variant-modern,
+  .rdt-variant-compact,
+  .rdt-variant-elevated,
+  .rdt-variant-tinted,
+  .rdt-variant-outlined,
+  .rdt-variant-soft,
+  .rdt-variant-floating-actions,
+  .rdt-has-floating-actions {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  /* 2. 100% Full Width Table */
+  .rdt-table {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    margin: 0 !important;
+    table-layout: auto !important;
+    background-color: #ffffff !important;
+  }
+
+  /* 3. Multi-page Print Handling */
+  .rdt-thead {
+    display: table-header-group !important;
+  }
+
+  .rdt-tbody {
+    display: table-row-group !important;
+  }
+
+  .rdt-tr {
+    display: table-row !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background: transparent !important;
+  }
+
+  /* 4. Neutralize Sticky & Pinned Column Offsets */
+  .rdt-pinned-left,
+  .rdt-pinned-right,
+  .rdt-sticky-header .rdt-th,
+  .rdt-sticky-header .rdt-pinned-left,
+  .rdt-sticky-header .rdt-pinned-right {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+  }
+
+  .rdt-hover-select-cell .rdt-serial-num {
+    opacity: 1 !important;
+  }
+
+  .rdt-hover-checkbox,
+  .rdt-th-floating-spacer,
+  .rdt-td-floating-actions {
+    display: none !important;
+  }
+
+  /* 5. Smaller Headings & Crisp Compact Cells */
+  .rdt-th,
+  .rdt-td {
+    display: table-cell !important;
+    padding: 4px 6px !important;
+    border: 1px solid #d1d5db !important;
+    color: #111827 !important;
+    font-size: 7.5pt !important;
+    line-height: 1.25 !important;
+    vertical-align: middle !important;
+    background-color: #ffffff !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  .rdt-th {
+    background-color: #f3f4f6 !important;
+    font-weight: 600 !important;
+    font-size: 7.5pt !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.02em !important;
+    color: #374151 !important;
+    border-bottom: 1.5px solid #9ca3af !important;
+  }
+
+  .rdt-td {
+    font-size: 8pt !important;
+  }
+
+  /* Document / Slot Headings */
+  h1 {
+    font-size: 11pt !important;
+    margin: 0 0 4px 0 !important;
+  }
+  h2 {
+    font-size: 9.5pt !important;
+    margin: 0 0 3px 0 !important;
+  }
+  h3 {
+    font-size: 8.5pt !important;
+    margin: 0 0 2px 0 !important;
+  }
+
+  /* Zebra striping for striped variant in print */
+  .rdt-variant-striped .rdt-tr:nth-child(even) .rdt-td {
+    background-color: #f9fafb !important;
+  }
+
+  /* Serial Number Column: Compact and Centered */
+  .rdt-th.rdt-th-serial,
+  .rdt-td.rdt-td-serial {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 40px !important;
+    text-align: center !important;
+    color: #374151 !important;
+    font-weight: 500 !important;
+    padding: 4px !important;
+  }
+
+  /* Avatar in Print: Clean & Sized */
+  .rdt-avatar-img,
+  .rdt-avatar-fallback {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 8.5pt !important;
+  }
+
+  .rdt-avatar-cell {
+    gap: 6px !important;
+  }
+
+  /* 6. Badges in Print: Colored text only, NO background, NO border */
+  .rdt-badge,
+  .rdt-badge-cell .rdt-badge {
+    background: none !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 8.5pt !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .rdt-badge-dot {
+    width: 5px !important;
+    height: 5px !important;
+    border-radius: 50% !important;
+    background-color: currentColor !important;
+    display: inline-block !important;
+  }
+
+  .rdt-badge-success {
+    color: #16a34a !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .rdt-badge-warning {
+    color: #d97706 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .rdt-badge-error {
+    color: #dc2626 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .rdt-badge-info {
+    color: #0284c7 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .rdt-badge-neutral {
+    color: #4b5563 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .rdt-badge-primary {
+    color: #2563eb !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  /* Override mobile layout in print to ensure table is always full width table */
+  .rdt-layout-auto .rdt-thead {
+    display: table-header-group !important;
+  }
+  .rdt-layout-auto .rdt-tbody {
+    display: table-row-group !important;
+  }
+  .rdt-layout-auto .rdt-tr {
+    display: table-row !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+  .rdt-layout-auto .rdt-td {
+    display: table-cell !important;
+    width: auto !important;
+  }
+
+  /* =========================================================================
+     7. COMPLETELY REMOVE Non-Printable Elements (Selection, Actions, Toolbar)
+     Placed at the VERY END to guarantee it overrides any cell display/borders
+     ========================================================================= */
+  .rdt-no-print,
+  th.rdt-no-print,
+  td.rdt-no-print,
+  .rdt-th-selection,
+  .rdt-td-selection,
+  th.rdt-th-selection,
+  td.rdt-td-selection,
+  .rdt-th.rdt-th-selection,
+  .rdt-td.rdt-td-selection,
+  .rdt-th-actions,
+  .rdt-td-actions,
+  th.rdt-th-actions,
+  td.rdt-td-actions,
+  .rdt-th.rdt-th-actions,
+  .rdt-td.rdt-td-actions,
+  .rdt-checkbox,
+  .rdt-actions-container,
+  .rdt-actions-trigger,
+  .rdt-actions-menu,
+  .rdt-toolbar,
+  .rdt-pagination,
+  .rdt-copy-btn,
+  .rdt-drag-handle,
+  .rdt-pin-btn,
+  .rdt-sort-icon,
+  button,
+  .rdt-btn,
+  .rdt-header-slot button,
+  .rdt-footer-slot button,
+  [class*="variant-selector"],
+  [class*="variant-picker"],
+  [class*="choose-variant"],
+  [class*="variant-tabs"],
+  [class*="variant-switch"],
+  [id*="variant"],
+  [id*="choose"] {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+
+
+/* Multi-Select Bulk Actions inside Toolbar (no layout shift) */
+.rdt-toolbar.rdt-toolbar-has-selection {
+  background: var(--rdt-primary-light) !important;
+  border-bottom-color: var(--rdt-primary-border) !important;
+}
+
+.rdt-selection-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.rdt-selection-count {
+  font-weight: 600;
+  color: var(--rdt-primary);
+}
+
+.rdt-selection-clear {
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 500;
+  color: var(--rdt-text-secondary);
+  cursor: pointer;
+  border-radius: var(--rdt-radius-sm);
+  transition: background-color var(--rdt-transition-fast), color var(--rdt-transition-fast);
+}
+
+.rdt-selection-clear:hover {
+  background-color: var(--rdt-bg);
+  color: var(--rdt-text-primary);
+}
+
+.rdt-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rdt-bulk-btn-primary {
+  background-color: var(--rdt-primary);
+  border-color: var(--rdt-primary);
+  color: var(--rdt-text-inverse);
+}
+
+.rdt-bulk-btn-primary:hover:not(:disabled) {
+  background-color: var(--rdt-primary-hover);
+}
+
+.rdt-bulk-btn-danger {
+  background-color: var(--rdt-error-bg);
+  border-color: var(--rdt-error-border);
+  color: var(--rdt-error);
+}
+
+.rdt-bulk-btn-danger:hover:not(:disabled) {
+  background-color: var(--rdt-error);
+  color: #ffffff;
+}
+
+/* Hover-to-Select over Serial Number (#) Column */
+.rdt-hover-select-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.rdt-hover-select-cell .rdt-serial-num {
+  transition: opacity var(--rdt-transition-fast);
+}
+
+.rdt-hover-select-cell .rdt-hover-checkbox {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rdt-transition-fast);
+}
+
+.rdt-tr:hover .rdt-hover-select-cell .rdt-serial-num,
+.rdt-tr-selected .rdt-hover-select-cell .rdt-serial-num,
+.rdt-header-row:hover .rdt-hover-select-cell .rdt-serial-num,
+.rdt-hover-select-active .rdt-serial-num {
+  opacity: 0;
+}
+
+.rdt-tr:hover .rdt-hover-select-cell .rdt-hover-checkbox,
+.rdt-tr-selected .rdt-hover-select-cell .rdt-hover-checkbox,
+.rdt-header-row:hover .rdt-hover-select-cell .rdt-hover-checkbox,
+.rdt-hover-select-active .rdt-hover-checkbox {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Floating Start Actions Column (sticky left outside table card so it never scrolls horizontally) */
+.rdt-th-floating-spacer,
+.rdt-td-floating-actions {
+  position: sticky !important;
+  left: 0;
+  z-index: 5;
+  width: 96px;
+  min-width: 96px;
+  padding: 0 !important;
+  border: none !important;
+  background: var(--zc-bg, var(--rdt-bg-subtle, #f3f1eb)) !important;
+  vertical-align: middle;
+}
+
+.rdt-th-floating-spacer {
+  z-index: 7;
+}
+
+.rdt-floating-action-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.rdt-floating-connector {
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  background-color: var(--rdt-border);
+  flex-shrink: 0;
+}
+
+.rdt-actions-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 12px;
+  font-size: var(--rdt-font-size-xs);
+  font-weight: 500;
+  color: var(--rdt-text-secondary);
+  background-color: var(--rdt-bg);
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--rdt-shadow-sm);
+  transition: all var(--rdt-transition-fast);
+}
+
+.rdt-actions-pill:hover,
+.rdt-actions-pill.rdt-actions-trigger-active {
+  background-color: var(--rdt-primary-light);
+  border-color: var(--rdt-primary-border);
+  color: var(--rdt-primary);
+}
+
+/* Right-Side Print & Export Setup Drawer */
+.rdt-dropdown-item-setup {
+  border-top: 1px solid var(--rdt-border-subtle);
+  margin-top: 4px;
+  padding-top: 8px;
+  color: var(--rdt-primary);
+  font-weight: 500;
+}
+
+.rdt-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: var(--zc-backdrop, rgba(15, 23, 42, 0.45));
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rdt-drawer-panel {
+  width: 100%;
+  max-width: 400px;
+  height: 100%;
+  background: var(--rdt-bg);
+  color: var(--rdt-text-primary);
+  border-left: 1px solid var(--rdt-border);
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+}
+
+.rdt-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--rdt-border);
+}
+
+.rdt-drawer-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rdt-text-primary);
+}
+
+.rdt-drawer-subtitle {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--rdt-text-muted);
+}
+
+.rdt-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rdt-drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rdt-drawer-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rdt-text-secondary);
+}
+
+.rdt-drawer-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rdt-drawer-col-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.rdt-drawer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rdt-drawer-pill {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--rdt-radius-md);
+  border: 1px solid var(--rdt-border);
+  background: var(--rdt-bg-muted);
+  color: var(--rdt-text-secondary);
+  cursor: pointer;
+  transition: all var(--rdt-transition-fast);
+}
+
+.rdt-drawer-pill:hover {
+  background: var(--rdt-bg-hover);
+  color: var(--rdt-text-primary);
+}
+
+.rdt-drawer-pill-active {
+  background: var(--rdt-primary-light);
+  border-color: var(--rdt-primary);
+  color: var(--rdt-primary);
+  font-weight: 600;
+}
+
+.rdt-drawer-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rdt-drawer-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px;
+  border-radius: var(--rdt-radius-md);
+  border: 1px solid var(--rdt-border);
+  background: var(--rdt-bg-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--rdt-transition-fast);
+}
+
+.rdt-drawer-card-btn:hover {
+  background: var(--rdt-bg-hover);
+}
+
+.rdt-drawer-card-btn-active {
+  background: var(--rdt-primary-light);
+  border-color: var(--rdt-primary);
+}
+
+.rdt-drawer-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rdt-text-primary);
+}
+
+.rdt-drawer-card-btn-active .rdt-drawer-card-title {
+  color: var(--rdt-primary);
+}
+
+.rdt-drawer-card-desc {
+  font-size: 10.5px;
+  color: var(--rdt-text-muted);
+}
+
+.rdt-drawer-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.rdt-drawer-select {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.rdt-drawer-col-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--rdt-border);
+  border-radius: var(--rdt-radius-md);
+  background: var(--rdt-bg-muted);
+}
+
+.rdt-drawer-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--rdt-border);
+  background: var(--rdt-bg-muted);
+}

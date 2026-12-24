@@ -1,0 +1,76 @@
+:root {
+  /* Colors (auto-inherit from dynamic-themes --zc-* tokens when present) */
+  --rdt-bg: var(--zc-surface, #ffffff);
+  --rdt-bg-muted: var(--zc-surface-muted, #f8fafc);
+  --rdt-bg-subtle: var(--zc-bg, #f1f5f9);
+  --rdt-bg-hover: var(--zc-menu-hover-bg, #f1f5f9);
+  --rdt-bg-selected: var(--zc-primary-soft, #eff6ff);
+
+  --rdt-text-primary: var(--zc-fg, #0f172a);
+  --rdt-text-secondary: var(--zc-fg-muted, #475569);
+  --rdt-text-muted: var(--zc-fg-subtle, #94a3b8);
+  --rdt-text-inverse: var(--zc-primary-fg, #ffffff);
+
+  --rdt-border: var(--zc-border, #e2e8f0);
+  --rdt-border-subtle: var(--zc-border-subtle, #f1f5f9);
+  --rdt-border-strong: var(--zc-primary-ring, #cbd5e1);
+
+  --rdt-primary: var(--zc-primary, #2563eb);
+  --rdt-primary-hover: var(--zc-primary-hover, #1d4ed8);
+  --rdt-primary-light: var(--zc-primary-soft, #eff6ff);
+  --rdt-primary-border: var(--zc-primary-ring, #bfdbfe);
+
+  /* Status Colors */
+  --rdt-success: var(--zc-success, #16a34a);
+  --rdt-success-bg: var(--zc-success-soft, #f0fdf4);
+  --rdt-success-border: var(--zc-border, #bbf7d0);
+
+  --rdt-warning: var(--zc-warning, #d97706);
+  --rdt-warning-bg: var(--zc-warning-soft, #fffbeb);
+  --rdt-warning-border: var(--zc-border, #fde68a);
+
+  --rdt-error: var(--zc-danger, #dc2626);
+  --rdt-error-bg: var(--zc-danger-soft, #fef2f2);
+  --rdt-error-border: var(--zc-border, #fecaca);
+
+  --rdt-info: var(--zc-info, #0284c7);
+  --rdt-info-bg: var(--zc-info-soft, #f0f9ff);
+  --rdt-info-border: var(--zc-border, #bae6fd);
+
+  --rdt-neutral: var(--zc-fg-muted, #64748b);
+  --rdt-neutral-bg: var(--zc-surface-muted, #f8fafc);
+  --rdt-neutral-border: var(--zc-border, #e2e8f0);
+
+  /* Typography */
+  --rdt-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --rdt-font-size-xs: 0.75rem;
+  --rdt-font-size-sm: 0.875rem;
+  --rdt-font-size-md: 0.9375rem;
+  --rdt-font-size-lg: 1.0625rem;
+
+  /* Radii */
+  --rdt-radius-sm: 4px;
+  --rdt-radius-md: 8px;
+  --rdt-radius-lg: 12px;
+  --rdt-radius-xl: 16px;
+  --rdt-radius-full: 9999px;
+
+  /* Shadows */
+  --rdt-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --rdt-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --rdt-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+
+  /* Transitions */
+  --rdt-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --rdt-transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Responsive typography & spacing tokens for mobile/small devices (12px default) */
+@media (max-width: 768px) {
+  :root {
+    --rdt-font-size-xs: 0.6875rem; /* 11px */
+    --rdt-font-size-sm: 0.75rem;   /* 12px */
+    --rdt-font-size-md: 0.8125rem; /* 13px */
+    --rdt-font-size-lg: 0.9375rem; /* 15px */
+  }
+}
